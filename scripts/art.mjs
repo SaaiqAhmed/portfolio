@@ -2,10 +2,15 @@
 // The forms are soft, so each is rendered small and scaled up by the browser as one static
 // texture. That keeps scrolling smooth on phones, where a live blur or SVG filter would not be.
 // Rendering is deterministic: the same code always produces the same pixels.
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
 const OUT = 'public/art'
+
+// The art is drawn in the palette's band colours, read from the design tokens so that a
+// colour is only ever defined in one place.
+const tokens = await readFile('src/app/globals.css', 'utf8')
+const band = (n) => tokens.match(new RegExp(`--color-band-${n}: (#[0-9a-f]{6})`))[1]
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v))
 const mix = (a, b, t) => a + (b - a) * t
@@ -123,43 +128,6 @@ function corona(x, y) {
   return [heat, smoothstep(0, 0.3, heat)]
 }
 
-// --- Isobar: soft pressure systems that merge into one another, like a weather map.
-
-/** Each cell is [centreX, centreY, lengthX, lengthY, rotation, strength]. */
-function isobar(cells) {
-  return (x, y) => {
-    // Bending the space the cells sit in is what makes separate ovals flow together.
-    const wx = x + 0.17 * Math.sin(1.9 * y + 0.6) + 0.07 * Math.sin(3.7 * y - 1.2 + x)
-    const wy = y + 0.15 * Math.sin(1.6 * x - 0.4) + 0.06 * Math.cos(3.4 * x + 0.9 - y)
-    let heat = 0
-    for (const [cx, cy, lx, ly, rotation, strength] of cells) {
-      const dx = wx - cx
-      const dy = wy - cy
-      const along = dx * Math.cos(rotation) + dy * Math.sin(rotation)
-      const across = dy * Math.cos(rotation) - dx * Math.sin(rotation)
-      // A slightly flattened bell: a broad warm core with soft bands falling away from it.
-      heat += strength * Math.exp(-0.5 * ((along / lx) ** 2 + (across / ly) ** 2) ** 1.15)
-    }
-    return [heat, smoothstep(0.02, 0.24, heat)]
-  }
-}
-
-// --- Transit: a small body lit from within, its heat falling away into a wide, faint halo.
-
-function transit(x, y) {
-  const BODY = 0.26
-  // The hottest point sits off-centre, which is what makes a flat disc read as a sphere.
-  const surface = (px, py) => 1 - 0.4 * (Math.hypot(px + 0.05, py + 0.06) / BODY) ** 1.7
-  const fromCentre = Math.hypot(x, y) / BODY
-  if (fromCentre < 1) return [surface(x, y), 1]
-
-  // Outside the body, the heat carries on down from whatever the surface reached at the
-  // nearest point of its edge, so the halo meets the body without a seam.
-  const limb = surface(x / fromCentre, y / fromCentre)
-  const heat = limb * (1 - clamp01((fromCentre - 1) / 2.7) ** 0.5)
-  return [heat, smoothstep(0, 0.22, heat)]
-}
-
 // --- Grain: specks of light and dark with random strength, tiled over the art by CSS.
 
 async function grain() {
@@ -187,73 +155,14 @@ await Promise.all([
     colours: ramp([
       [0, '#1b220b'],
       [0.2, '#4a6016'],
-      [0.34, '#5f7a1c'],
-      [0.48, '#ff6f61'],
-      [0.64, '#9b92ff'],
-      [0.8, '#d9f7f4'],
-      [0.93, '#d9f7f4'],
-      [1, '#3fbdb5'],
+      [0.34, band(1)],
+      [0.48, band(2)],
+      [0.64, band(3)],
+      [0.8, band(4)],
+      [0.93, band(4)],
+      [1, band(5)],
     ]),
     shade: corona,
-  }),
-  ...[
-    {
-      file: 'isobar-wide',
-      width: 1600,
-      height: 1000,
-      // The system runs down the right side. Its bright forms reach no further in from the
-      // right edge than 0.7 of the height, which leaves the text a clear column on the left.
-      cells: [
-        [1.08, 0.02, 0.62, 0.2, 0.42, 1.05],
-        [0.74, -0.42, 0.26, 0.09, 0.42, 0.62],
-        [1.5, 0.78, 0.44, 0.2, 0.3, 1],
-        [1.64, -0.3, 0.26, 0.08, 0.42, 0.85],
-        [0.74, 0.76, 0.13, 0.09, 0.42, 0.8],
-      ],
-    },
-    {
-      file: 'isobar-tall',
-      width: 900,
-      height: 1600,
-      // Upright screens show this drawing whole, so every form keeps clear of its left edge.
-      cells: [
-        [0.12, -0.27, 0.36, 0.12, 0.7, 1.05],
-        [-0.22, -0.57, 0.2, 0.07, 0.7, 0.62],
-        [0.42, 0.17, 0.16, 0.1, 0.5, 0.9],
-        [-0.22, 0.15, 0.07, 0.1, 0.3, 0.84],
-      ],
-    },
-  ].map(({ cells, ...size }) =>
-    render({
-      ...size,
-      colours: ramp([
-        [0, '#150f3d'],
-        [0.17, '#3f2cbc'],
-        [0.32, '#8fa9ff'],
-        [0.46, '#d6f6e4'],
-        [0.68, '#d6f6e4'],
-        [0.75, '#5c8a1a'],
-        [0.84, '#ffc457'],
-        [1, '#ffc457'],
-      ]),
-      shade: isobar(cells),
-    }),
-  ),
-  render({
-    file: 'transit',
-    width: 900,
-    height: 900,
-    // The "magma" heat scale familiar from scientific plots: violet through rose to cream.
-    colours: ramp([
-      [0, '#2a1160'],
-      [0.18, '#5a1f8a'],
-      [0.36, '#c23b78'],
-      [0.56, '#fb8861'],
-      [0.76, '#fec98d'],
-      [0.92, '#fcfdbf'],
-      [1, '#fcfdbf'],
-    ]),
-    shade: transit,
   }),
   grain(),
 ])

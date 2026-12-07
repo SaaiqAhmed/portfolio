@@ -1,7 +1,7 @@
 import { site } from '@content/site'
-import styles from './title-corona.module.css'
+import styles from './title-slide.module.css'
 
-export function TitleCorona() {
+export function TitleSlide() {
   return (
     <section className={styles.slide} aria-labelledby="title">
       <div className={`${styles.backdrop} grain`} aria-hidden="true">

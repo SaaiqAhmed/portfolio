@@ -1,9 +1,9 @@
-import { TitleCorona } from '@/components/title-corona'
+import { TitleSlide } from '@/components/title-slide'
 
 export default function HomePage() {
   return (
     <main>
-      <TitleCorona />
+      <TitleSlide />
     </main>
   )
 }
