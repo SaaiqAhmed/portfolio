@@ -1,0 +1,12 @@
+.next/
+out/
+node_modules/
+package-lock.json
+next-env.d.ts
+design/
+public/
+playwright-report/
+test-results/
+BRIEF.md
+LICENSE
+src/fonts/
