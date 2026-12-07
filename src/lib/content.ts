@@ -14,10 +14,7 @@ const keys = <K extends string>(record: Record<K, unknown>) => Object.keys(recor
 
 /** A picture. Leave `src` out and the site draws a labelled placeholder in its place. */
 const image = z.strictObject({
-  src: z
-    .string()
-    .refine(hasImage, { error: 'there is no such file in content/images' })
-    .optional(),
+  src: z.string().refine(hasImage, { error: 'there is no such file in content/images' }).optional(),
   alt: z.string().min(1),
 })
 

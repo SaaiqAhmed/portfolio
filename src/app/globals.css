@@ -87,6 +87,19 @@
     background: var(--color-band-3);
     color: var(--color-void);
   }
+
+  /* The home page is a deck of slides that settle into place. The page itself is the
+     scroller, so the browser's own scrolling, its address bar and its memory of where you were
+     all keep working. A slide taller than the screen still scrolls freely inside itself. */
+  html:has(.deck) {
+    scroll-snap-type: y mandatory;
+
+    /* On a screen as short as a phone on its side, most slides are taller than the screen.
+       There the page only settles on a slide when it stops close to one. */
+    @media (max-height: 30rem) {
+      scroll-snap-type: y proximity;
+    }
+  }
 }
 
 @layer components {
@@ -131,6 +144,121 @@
       top: var(--spacing-nav);
       background: rgb(0 0 0 / 0.6);
     }
+  }
+
+  /* Long-form text written in a content file: a project's description or a timeline event. */
+  .prose {
+    max-width: 68ch;
+
+    & > * + * {
+      margin-top: 1.25em;
+    }
+
+    & h2 {
+      margin-top: 2.5em;
+      font-size: var(--text-h3);
+      font-stretch: var(--display-stretch);
+      font-weight: var(--display-weight);
+      line-height: var(--text-h3--line-height);
+      letter-spacing: var(--display-tracking);
+    }
+
+    & h3 {
+      margin-top: 2em;
+      font-weight: 700;
+    }
+
+    & ul,
+    & ol {
+      padding-left: 1.25em;
+    }
+
+    & ul {
+      list-style: disc;
+    }
+
+    & ol {
+      list-style: decimal;
+    }
+
+    & li + li {
+      margin-top: 0.4em;
+    }
+
+    & li::marker {
+      color: var(--color-mute);
+    }
+
+    & a {
+      text-decoration: underline;
+      text-decoration-color: var(--color-accent);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.2em;
+    }
+
+    & strong {
+      font-weight: 700;
+    }
+
+    & blockquote {
+      border-left: 2px solid var(--color-line);
+      padding-left: 1em;
+      color: var(--color-mute);
+    }
+
+    & code {
+      border-radius: var(--radius-chip);
+      background: var(--color-surface);
+      padding: 0.1em 0.35em;
+      font-size: 0.9em;
+    }
+
+    & pre {
+      overflow-x: auto;
+      border-radius: var(--radius-chip);
+      background: var(--color-surface);
+      padding: 1em;
+
+      & code {
+        padding: 0;
+      }
+    }
+  }
+}
+
+/* Moving between pages is a short cross-fade of the page content (the browser's default for a
+   view transition), while the navigation bar holds still above it. */
+.bar {
+  view-transition-name: bar;
+}
+
+::view-transition-group(bar) {
+  z-index: 1;
+}
+
+::view-transition-old(bar) {
+  display: none;
+}
+
+::view-transition-new(bar) {
+  animation: none;
+}
+
+::view-transition-old(.page),
+::view-transition-new(.page) {
+  animation-duration: var(--duration-base);
+}
+
+/* Without this the page ignores clicks until the fade has finished. */
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
   }
 }
 

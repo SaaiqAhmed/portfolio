@@ -23,5 +23,11 @@ export function sources(src: string) {
   const { width, height, widths } = pictures()[src]!
   const stem = `/img/${src.replace(/\.\w+$/, '')}`
   const set = (format: string) => widths.map((w) => `${stem}-${w}.${format} ${w}w`).join(', ')
-  return { width, height, avif: set('avif'), webp: set('webp'), fallback: `${stem}-${widths[0]}.webp` }
+  return {
+    width,
+    height,
+    avif: set('avif'),
+    webp: set('webp'),
+    fallback: `${stem}-${widths[0]}.webp`,
+  }
 }
