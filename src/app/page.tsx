@@ -42,10 +42,11 @@ export default async function HomePage() {
         <TitleSlide />
 
         <Slide id="about">
-          <div className="grid items-center gap-x-20 gap-y-10 lg:grid-cols-2">
+          <div className="grid items-center gap-x-10 gap-y-6 beside:grid-cols-2 lg:gap-x-20">
             {/* The title slide's art again, sized so that the photo fills its dark centre. The
-                glow is heavier on the left, so the photo sits right of centre to balance it. */}
-            <div className="relative left-[calc(var(--body)*0.11)] mx-auto size-(--body) [--body:min(60vw,34vh)] lg:[--body:min(29vw,54vh)]">
+                glow reaches past the photo, furthest at the top and the left. The margins leave
+                it room under the bar, and the photo sits right of centre to balance it. */}
+            <div className="relative left-[calc(var(--body)*0.11)] mx-auto mt-[calc(var(--body)*0.24)] mb-[calc(var(--body)*0.09)] size-(--body) [--body:min(60vw,30vh)] beside:[--body:min(29vw,46vh)]">
               <picture>
                 <source srcSet="/art/corona.avif" type="image/avif" />
                 <img
@@ -59,7 +60,7 @@ export default async function HomePage() {
               </picture>
               <Picture
                 image={site.photo}
-                sizes="(min-width: 64rem) min(29vw, 54vh), min(60vw, 34vh)"
+                sizes="(min-width: 64rem) min(29vw, 46vh), min(60vw, 30vh)"
                 className="size-full"
               />
             </div>
@@ -102,7 +103,7 @@ export default async function HomePage() {
         </Slide>
 
         <Slide id="contact">
-          <div className="grid gap-x-20 gap-y-10 lg:grid-cols-2">
+          <div className="grid gap-x-10 gap-y-10 beside:grid-cols-2 lg:gap-x-20">
             <div>
               <h2 id="contact-title" className="display text-h2">
                 Get in touch

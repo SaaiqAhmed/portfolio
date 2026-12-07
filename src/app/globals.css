@@ -262,6 +262,13 @@
   }
 }
 
+/* Room to put two things side by side: a wide screen, or a phone turned on its side. */
+@custom-variant beside {
+  @media (min-width: 64rem), (orientation: landscape) and (min-width: 40rem) {
+    @slot;
+  }
+}
+
 /* The wide, heavy cut used for names and headings. */
 @utility display {
   font-stretch: var(--display-stretch);
