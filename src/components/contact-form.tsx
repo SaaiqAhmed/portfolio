@@ -94,7 +94,8 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...fields, token }),
       })
-      return response.ok ? {} : await response.json()
+      // An answer with no reason of its own still counts as a failure.
+      return response.ok ? {} : { error: 'unsent', ...(await response.json()) }
     } catch {
       return { error: 'unsent' }
     }
