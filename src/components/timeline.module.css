@@ -1,0 +1,137 @@
+/* The About page: a rail of dated nodes on the left, and the events of a life beside it. */
+
+.timeline {
+  --rail: 3.75rem;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+
+  @media (min-width: 48rem) {
+    --rail: 8rem;
+  }
+}
+
+/* The rail fills the screen below the bar and stays there while the page scrolls. */
+.rail {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: var(--spacing-nav);
+  width: 100%;
+  height: calc(100dvh - var(--spacing-nav));
+}
+
+.line,
+.reached {
+  fill: var(--color-line);
+}
+
+/* The part of the line already travelled. It grows from the top; the script sets how far. */
+.reached {
+  fill: var(--color-ink);
+  transform: scaleY(0);
+  transform-origin: 0 4%;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+/* A node is an outline until its event is reached. The fill then stays. */
+.ring {
+  fill: var(--color-void);
+  stroke: var(--color-mute);
+  stroke-width: 1.5px;
+}
+
+.dot {
+  fill: var(--color-ink);
+}
+
+.year {
+  fill: var(--color-ink);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  @media (min-width: 48rem) {
+    font-size: var(--text-small);
+  }
+}
+
+.dot,
+.year {
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.node[data-reached] .dot,
+.node[data-current] .year {
+  opacity: 1;
+}
+
+.stage,
+.steps {
+  grid-area: 1 / 2;
+}
+
+/* By default the events are a plain list, one after another. That is what a visitor gets who
+   asks for reduced motion or has no JavaScript, and what any screen too short to hold a whole
+   event falls back to. */
+.stage {
+  display: grid;
+  /* Without this an event would be as wide as its row of photos, not as wide as the screen. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7rem;
+  padding-block: calc(var(--spacing-nav) + 3rem) 8rem;
+}
+
+.steps {
+  display: none;
+}
+
+/* Otherwise the events share one place on the screen and take turns in it. The stage stays
+   put, and the page scrolls through one empty step per event: the step at the top of the
+   screen decides which event shows. Steps are sized in `lvh`, which does not change when a
+   phone's browser bars slide away, so the event on show never changes by itself. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 30rem) {
+  .timeline:not([data-list]) {
+    & .stage {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      align-content: center;
+      gap: 0;
+      height: 100dvh;
+      padding-block: var(--spacing-nav) 0;
+    }
+
+    & .entry {
+      grid-area: 1 / 1;
+      align-self: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--duration-base) var(--ease-out);
+    }
+
+    /* The event arriving waits a beat, so two texts are never both half visible. */
+    & .entry[data-current] {
+      opacity: 1;
+      pointer-events: auto;
+      transition-delay: var(--duration-quick);
+    }
+
+    /* The extra screen at the end lets the last step reach the top. */
+    & .steps {
+      display: block;
+      padding-bottom: 100vh;
+      padding-bottom: 100lvh;
+    }
+
+    & .step {
+      height: 85vh;
+      height: 85lvh;
+    }
+
+    /* The map needs room for its whole flight. */
+    & .flight {
+      height: 320vh;
+      height: 320lvh;
+    }
+  }
+}
