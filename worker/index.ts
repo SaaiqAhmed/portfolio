@@ -23,11 +23,17 @@ type Env = {
 // Several times the longest message the form allows, with its address and spam-check token.
 const MAX_LENGTH = 32_000
 
-// The form reads `error` to choose what to tell the visitor. Nothing here may be cached.
+// The form reads `error` to choose what to tell the visitor. Nothing here may be cached, and
+// a browser shown the answer directly must treat it as data and nothing more. Cloudflare adds
+// the headers in public/_headers to files only, so an answer written here brings its own.
 const reply = (status: number, error?: string, fields?: object) =>
   Response.json(error ? { error, fields } : { ok: true }, {
     status,
-    headers: { 'Cache-Control': 'no-store' },
+    headers: {
+      'Cache-Control': 'no-store',
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+      'X-Content-Type-Options': 'nosniff',
+    },
   })
 
 async function contact(request: Request, url: URL, env: Env) {
