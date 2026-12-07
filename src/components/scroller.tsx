@@ -45,7 +45,7 @@ export function Scroller({ label, children }: { label: string; children: ReactNo
       <ul
         ref={track}
         aria-label={label}
-        className="-mx-(--bleed) -my-10 flex snap-x snap-mandatory scroll-px-(--bleed) gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain px-(--bleed) py-10 [--bleed:max(var(--spacing-gutter),calc((100vw_-_var(--container-page))_/_2))] [scrollbar-width:none] motion-safe:scroll-smooth"
+        className="-mx-(--bleed) -my-10 flex snap-x snap-mandatory scroll-px-(--bleed) gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain px-(--bleed) py-10 [--bleed:calc(max(0px,(100vw_-_var(--container-page))_/_2)_+_var(--spacing-gutter))] [scrollbar-width:none] motion-safe:scroll-smooth"
       >
         {children}
       </ul>

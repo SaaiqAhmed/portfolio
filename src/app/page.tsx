@@ -21,10 +21,10 @@ function Slide({ id, children }: { id: string; children: ReactNode }) {
       id={id}
       aria-labelledby={`${id}-title`}
       // The same space above and below keeps the content centred beneath the fixed bar.
-      className="relative isolate grid min-h-dvh snap-start snap-always content-center overflow-clip px-gutter py-[calc(var(--spacing-nav)+1rem)]"
+      className="relative isolate grid min-h-dvh snap-start snap-always content-center overflow-clip py-[calc(var(--spacing-nav)+1rem)]"
     >
       <div className="grain absolute inset-0 -z-1" aria-hidden="true" />
-      <div className="mx-auto w-full max-w-page min-w-0">{children}</div>
+      <div className="mx-auto w-full max-w-page min-w-0 px-gutter">{children}</div>
     </section>
   )
 }
@@ -45,8 +45,9 @@ export default async function HomePage() {
           <div className="grid items-center gap-x-10 gap-y-6 beside:grid-cols-2 lg:gap-x-20">
             {/* The title slide's art again, sized so that the photo fills its dark centre. The
                 glow reaches past the photo, furthest at the top and the left. The margins leave
-                it room under the bar, and the photo sits right of centre to balance it. */}
-            <div className="relative left-[calc(var(--body)*0.11)] mx-auto mt-[calc(var(--body)*0.24)] mb-[calc(var(--body)*0.09)] size-(--body) [--body:min(60vw,30vh)] beside:[--body:min(29vw,46vh)]">
+                it room under the bar, and the photo sits right of centre to balance it. The
+                largest size keeps the glow off the text once the page stops growing. */}
+            <div className="relative left-[calc(var(--body)*0.11)] mx-auto mt-[calc(var(--body)*0.24)] mb-[calc(var(--body)*0.09)] size-(--body) [--body:min(60vw,30vh)] beside:[--body:min(29vw,46vh,32rem)]">
               <picture>
                 <source srcSet="/art/corona.avif" type="image/avif" />
                 <img
@@ -60,7 +61,8 @@ export default async function HomePage() {
               </picture>
               <Picture
                 image={site.photo}
-                sizes="(min-width: 64rem) min(29vw, 46vh), min(60vw, 30vh)"
+                // One size that covers both layouts, so the photo is not fetched too small.
+                sizes="min(60vw, 46vh, 32rem)"
                 className="size-full"
               />
             </div>

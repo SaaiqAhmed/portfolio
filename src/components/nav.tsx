@@ -59,32 +59,32 @@ export function Nav({ name }: { name: string }) {
     ))
 
   return (
-    <header
-      data-scrolled={scrolled || undefined}
-      className="bar fixed inset-x-0 top-0 z-10 flex h-nav items-center justify-between px-gutter"
-    >
-      <Link href="/" className="display text-[1.0625rem]">
-        {name}
-      </Link>
-      <nav aria-label="Main">
-        <ul className="hidden gap-9 text-small sm:flex">{items('text-mute')}</ul>
-        {/* The popover API supplies Escape, click-away, focus return and the expanded state. */}
-        <button
-          type="button"
-          popoverTarget="menu"
-          className="-mr-3 px-3 py-2 text-small font-medium sm:hidden"
-        >
-          Menu
-        </button>
-        <div
-          id="menu"
-          ref={menu}
-          popover="auto"
-          className="menu fixed inset-x-0 top-nav bottom-auto m-0 w-full max-w-none border-t border-line bg-surface px-gutter py-8 text-ink"
-        >
-          <ul className="display grid gap-5 text-h2">{items('')}</ul>
-        </div>
-      </nav>
+    <header data-scrolled={scrolled || undefined} className="bar fixed inset-x-0 top-0 z-10 h-nav">
+      {/* The same column as the page below, so the name sits on the content's left edge. */}
+      <div className="mx-auto flex h-full max-w-page items-center justify-between px-gutter">
+        <Link href="/" className="display text-[1.0625rem]">
+          {name}
+        </Link>
+        <nav aria-label="Main">
+          <ul className="hidden gap-9 text-small sm:flex">{items('text-mute')}</ul>
+          {/* The popover API supplies Escape, click-away, focus return and the expanded state. */}
+          <button
+            type="button"
+            popoverTarget="menu"
+            className="-mr-3 px-3 py-2 text-small font-medium sm:hidden"
+          >
+            Menu
+          </button>
+          <div
+            id="menu"
+            ref={menu}
+            popover="auto"
+            className="menu fixed inset-x-0 top-nav bottom-auto m-0 w-full max-w-none border-t border-line bg-surface px-gutter py-8 text-ink"
+          >
+            <ul className="display grid gap-5 text-h2">{items('')}</ul>
+          </div>
+        </nav>
+      </div>
     </header>
   )
 }
