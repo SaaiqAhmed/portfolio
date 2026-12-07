@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 const links = [
   { href: '/about', label: 'About Me' },
@@ -25,15 +25,33 @@ export function Nav({ name }: { name: string }) {
   )
   const menu = useRef<HTMLDivElement>(null)
 
+  // Contact is a section of the home page, not a page. It is current while that section
+  // covers the middle of the screen.
+  const [atContact, setAtContact] = useState(false)
+  useEffect(() => {
+    const section = pathname === '/' ? document.getElementById('contact') : null
+    if (!section) return
+    const observer = new IntersectionObserver(([entry]) => setAtContact(entry!.isIntersecting), {
+      rootMargin: '-50% 0px',
+    })
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [pathname])
+
+  const current = (href: string) => {
+    if (href.includes('#')) return pathname === '/' && atContact ? 'location' : undefined
+    return pathname.startsWith(href) ? 'page' : undefined
+  }
+
   const items = (linkClass: string) =>
     links.map(({ href, label }) => (
       <li key={href}>
         <Link
           href={href}
-          aria-current={pathname.startsWith(href) ? 'page' : undefined}
+          aria-current={current(href)}
           // The menu lives in the layout, so it would stay open across a page change.
           onClick={() => menu.current?.hidePopover()}
-          className={`${linkClass} decoration-accent decoration-2 underline-offset-8 transition-colors duration-(--duration-quick) hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline`}
+          className={`${linkClass} decoration-accent decoration-2 underline-offset-8 transition-colors duration-(--duration-quick) hover:text-ink aria-[current]:text-ink aria-[current]:underline`}
         >
           {label}
         </Link>
