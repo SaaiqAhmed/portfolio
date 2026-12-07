@@ -39,11 +39,13 @@ export function Scroller({ label, children }: { label: string; children: ReactNo
 
   return (
     <div>
-      {/* The padding gives a card room to turn over without being clipped. */}
+      {/* The row runs to both edges of the screen, however wide the page around it is, and
+          its first item still lines up with the page. `--bleed` is the distance between the
+          two. The space above and below gives a card room to turn over without being clipped. */}
       <ul
         ref={track}
         aria-label={label}
-        className="-mx-gutter -my-10 flex snap-x snap-mandatory scroll-px-gutter gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain px-gutter py-10 [scrollbar-width:none] motion-safe:scroll-smooth"
+        className="-mx-(--bleed) -my-10 flex snap-x snap-mandatory scroll-px-(--bleed) gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain px-(--bleed) py-10 [--bleed:max(var(--spacing-gutter),calc((100vw_-_var(--container-page))_/_2))] [scrollbar-width:none] motion-safe:scroll-smooth"
       >
         {children}
       </ul>
