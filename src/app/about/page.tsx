@@ -10,6 +10,7 @@ import { placeNodes } from '@/lib/timeline'
 export const metadata: Metadata = {
   title: 'About me',
   description: `The life of ${site.name} so far, as a timeline.`,
+  alternates: { canonical: '/about' },
 }
 
 // Nodes sit no closer than this share of the rail, however near in time their events are.

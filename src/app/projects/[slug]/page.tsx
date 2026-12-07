@@ -25,8 +25,8 @@ async function getProject({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { title, summary } = await getProject(props)
-  return { title, description: summary }
+  const { slug, title, summary } = await getProject(props)
+  return { title, description: summary, alternates: { canonical: `/projects/${slug}` } }
 }
 
 export default async function ProjectPage(props: Props) {

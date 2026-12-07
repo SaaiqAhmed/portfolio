@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { ViewTransition, type ReactNode } from 'react'
 import { siGithub } from 'simple-icons'
 import { site } from '@content/site'
@@ -10,6 +11,8 @@ import { ProjectCard } from '@/components/project-card'
 import { Scroller } from '@/components/scroller'
 import { TitleSlide } from '@/components/title-slide'
 import { getProjects } from '@/lib/content'
+
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 /** One full-screen section of the home page, with the grain behind its content. */
 function Slide({ id, children }: { id: string; children: ReactNode }) {

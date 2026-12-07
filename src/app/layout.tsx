@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.name, template: `%s – ${site.name}` },
   description: `${site.name}. ${site.keywords.join(', ')}.`,
+  // Each page's own title and description fill in the rest of what a shared link shows.
+  openGraph: { type: 'website', siteName: site.name, locale: 'en_AU' },
 }
 
 export const viewport: Viewport = {

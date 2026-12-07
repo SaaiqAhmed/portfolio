@@ -8,6 +8,8 @@ import { getProjects } from '@/lib/content'
 export const metadata: Metadata = {
   title: 'Projects',
   description: `Projects by ${site.name}, to browse by technology, year and tag.`,
+  // A filtered list is the same page at another address. This names the one to index.
+  alternates: { canonical: '/projects' },
 }
 
 export default async function ProjectsPage() {
