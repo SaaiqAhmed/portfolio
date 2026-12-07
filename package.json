@@ -4,10 +4,10 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "art": "node scripts/art.mjs",
-    "predev": "npm run art",
+    "assets": "node scripts/art.mjs && node scripts/images.mjs",
+    "predev": "npm run assets",
     "dev": "next dev",
-    "prebuild": "npm run art",
+    "prebuild": "npm run assets",
     "build": "next build",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -16,10 +16,13 @@
     "shots": "playwright test"
   },
   "dependencies": {
+    "@mdx-js/mdx": "^3.1.1",
     "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "simple-icons": "^16.40.0"
+    "simple-icons": "^16.40.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

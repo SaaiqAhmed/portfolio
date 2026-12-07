@@ -10,10 +10,24 @@ export const site = {
   // Shown in a row beneath the name on the home page.
   keywords: ['Data Science', 'Machine Learning', 'AI'],
 
+  // PLACEHOLDER: the short paragraph beside the photo on the home page.
+  about:
+    'Placeholder paragraph. Two or three sentences on who you are, what you do now and what you are looking for next.',
+
+  // The photo on the home page. The file lives in content/images.
+  photo: { src: 'saaiq.png', alt: 'Portrait of Saaiq Ahmed' },
+
+  // The file the "Download résumé" button serves. It lives in public/.
+  resume: '/SaaiqAhmed_resume.docx',
+
   social: {
     linkedin: 'https://www.linkedin.com/in/saaiq-ahmed-364b5a219/',
     github: 'https://github.com/SaaiqAhmed',
   },
+
+  // PLACEHOLDER: Cloudflare's test key for the contact form's spam check, which always passes.
+  // Replace it with the site key of your own Turnstile widget (the README has the steps).
+  turnstileSiteKey: '1x00000000000000000000AA',
 
   // Project tags. `colour` is one of the palette bands defined in src/app/globals.css.
   tags: {
@@ -41,7 +55,11 @@ type SiteConfig = {
   name: string
   url: string
   keywords: readonly string[]
+  about: string
+  photo: { src: string; alt: string }
+  resume: string
   social: { linkedin: string; github: string }
+  turnstileSiteKey: string
   tags: Record<string, { label: string; colour: `band-${2 | 3 | 4 | 5}` }>
   tech: Record<string, { name: string; icon?: string }>
 }

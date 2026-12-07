@@ -14,8 +14,9 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 
-# Generated at build time by scripts/art.mjs
+# Generated at build time by scripts/art.mjs and scripts/images.mjs
 public/art/
+public/img/
 
 # Tests
 test-results/
