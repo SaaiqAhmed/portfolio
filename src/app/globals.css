@@ -1,0 +1,177 @@
+@import 'tailwindcss';
+
+/* Design tokens. This block is the single source of truth: Tailwind turns each token into
+   utilities (bg-void, text-h2, ease-out) and into a CSS variable for hand-written styles.
+   The framework's default palette, type scale, radii and easings are removed, so nothing
+   outside this system can be used by accident. */
+@theme {
+  --color-*: initial;
+  --color-void: #08080a;
+  --color-surface: #141418;
+  --color-line: #2e2e36;
+  --color-ink: #f4f2ed;
+  --color-mute: #a6a6b0;
+  /* The bands of the gradient art, from its dim outer edge to its core. */
+  --color-band-1: #5f7a1c;
+  --color-band-2: #ff6f61;
+  --color-band-3: #9b92ff;
+  --color-band-4: #d9f7f4;
+  --color-band-5: #3fbdb5;
+  --color-accent: var(--color-band-3);
+
+  --text-*: initial;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.35;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-lead: clamp(1.125rem, 1.04rem + 0.4vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+  --text-h3: clamp(1.25rem, 1.14rem + 0.5vw, 1.625rem);
+  --text-h3--line-height: 1.15;
+  --text-h2: clamp(1.75rem, 1.3rem + 2vw, 3.25rem);
+  --text-h2--line-height: 1.05;
+  --text-h1: clamp(2.5rem, 1.5rem + 5vw, 6rem);
+  --text-h1--line-height: 0.98;
+
+  /* How display type is cut from the variable font. */
+  --display-stretch: 125%;
+  --display-weight: 800;
+  --display-tracking: -0.02em;
+
+  --spacing-gutter: clamp(1.25rem, 5vw, 5rem);
+  --spacing-nav: 4rem;
+  --container-page: 96rem;
+
+  --radius-*: initial;
+  --radius-chip: 0.375rem;
+  --radius-card: 1.5rem;
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-quick: 160ms;
+  --duration-base: 320ms;
+  --duration-flip: 640ms;
+  --duration-reveal: 1600ms;
+
+  --grain-opacity: 0.3;
+}
+
+@theme inline {
+  --font-sans: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-void);
+    color: var(--color-ink);
+    color-scheme: dark;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-band-3);
+    color: var(--color-void);
+  }
+}
+
+@layer components {
+  /* The navigation bar's backing: absent at the top of a page, faded in once it has scrolled.
+     It is a flat tint, not a backdrop blur, because content moves beneath it on every frame. */
+  .bar {
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-bottom: 1px solid var(--color-line);
+      background: color-mix(in srgb, var(--color-void) 92%, transparent);
+      opacity: 0;
+      transition: opacity var(--duration-base) var(--ease-out);
+    }
+
+    &[data-scrolled]::before {
+      opacity: 1;
+    }
+  }
+
+  /* The narrow-screen menu fades in and out. `allow-discrete` lets `display` and the top
+     layer wait for the fade; browsers without it simply show and hide the menu at once. */
+  .menu {
+    opacity: 0;
+    transition:
+      opacity var(--duration-quick) var(--ease-out),
+      display var(--duration-quick) allow-discrete,
+      overlay var(--duration-quick) allow-discrete;
+
+    &:popover-open {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    /* The dimming starts beneath the bar, so the bar and its menu button stay bright. */
+    &::backdrop {
+      top: var(--spacing-nav);
+      background: rgb(0 0 0 / 0.6);
+    }
+  }
+}
+
+/* The wide, heavy cut used for names and headings. */
+@utility display {
+  font-stretch: var(--display-stretch);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+}
+
+/* Film grain: one small pre-rendered tile, repeated over whatever the element contains.
+   It is a static image with plain opacity, so it costs the compositor almost nothing.
+   The element needs `position: relative` (or any positioning) to contain it. */
+@utility grain {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('/art/grain.png') 0 0 / 192px;
+    opacity: var(--grain-opacity);
+    pointer-events: none;
+
+    /* On dense screens the tile is drawn at half size, so a speck stays about one device
+       pixel and the grain stays fine instead of turning blotchy. */
+    @media (min-resolution: 2dppx) {
+      background-size: 96px;
+    }
+  }
+}
+
+/* Stands in for a missing image: flat contour bands in the palette, drawn by the browser, so
+   it is plainly not a photograph and never needs a file. */
+@utility placeholder {
+  background:
+    radial-gradient(
+      150% 120% at 88% -14%,
+      var(--color-band-4) 0 12%,
+      var(--color-band-3) 22% 32%,
+      var(--color-band-2) 43% 52%,
+      var(--color-band-1) 64% 74%,
+      transparent 104%
+    ),
+    var(--color-void);
+}
