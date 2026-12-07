@@ -1,4 +1,4 @@
-// Draws the site's gradient art and grain tile in code, at build time.
+// Draws the site's gradient art and grain tiles in code, at build time.
 // The forms are soft, so each is rendered small and scaled up by the browser as one static
 // texture. That keeps scrolling smooth on phones, where a live blur or SVG filter would not be.
 // Rendering is deterministic: the same code always produces the same pixels.
@@ -128,22 +128,34 @@ function corona(x, y) {
   return [heat, smoothstep(0, 0.3, heat)]
 }
 
-// --- Grain: specks of light and dark with random strength, tiled over the art by CSS.
+// --- Grain: specks of light and dark, tiled over the art by CSS.
 
-async function grain() {
-  const size = 192
-  const pixels = new Uint8ClampedArray(size * size * 2)
-  const random = mulberry32(7)
-  for (let o = 0; o < pixels.length; o += 2) {
+// Three sparse layers of specks, each on a square tile of a different prime size. Laid over
+// one another they only line up again after 251 x 307 x 359 pixels, so no screen is wide enough
+// to show the texture repeating. A single tile does, as a faint lattice, on a large display.
+// Each layer is [tile size, share of dark specks, share of light specks, speck strength].
+// Stronger specks are rarer, as in film, so every layer carries a third of the texture and
+// no one tile's pattern stands out.
+const GRAIN = [
+  [251, 0.2, 0.13, 0.33],
+  [307, 0.1, 0.07, 0.45],
+  [359, 0.06, 0.04, 0.6],
+]
+
+async function grain([size, dark, light, strength], index) {
+  const pixels = new Uint8ClampedArray(size * size * 4)
+  const random = mulberry32(7 + index)
+  for (let o = 0; o < pixels.length; o += 4) {
+    const roll = random()
+    if (roll >= dark + light) continue
     // More dark specks than light: the art gets its printed texture while black stays deep.
-    pixels[o] = random() < 0.62 ? 0 : 255
-    // Most specks are faint and a few are strong, as in film. Sixteen levels keeps the PNG small.
-    const strength = Math.abs(random() + random() + random() - 1.5) / 1.5
-    pixels[o + 1] = Math.round(strength * 15) * 17
+    pixels.fill(roll < dark ? 0 : 255, o, o + 3)
+    pixels[o + 3] = strength * 255
   }
-  await sharp(Buffer.from(pixels.buffer), { raw: { width: size, height: size, channels: 2 } })
-    .png({ compressionLevel: 9 })
-    .toFile(`${OUT}/grain.png`)
+  // Empty, dark and light are three colours, which a two-bit palette holds.
+  await sharp(Buffer.from(pixels.buffer), { raw: { width: size, height: size, channels: 4 } })
+    .png({ palette: true, colours: 4, dither: 0, compressionLevel: 9, effort: 10 })
+    .toFile(`${OUT}/grain-${index + 1}.png`)
 }
 
 await mkdir(OUT, { recursive: true })
@@ -164,5 +176,5 @@ await Promise.all([
     ]),
     shade: corona,
   }),
-  grain(),
+  ...GRAIN.map(grain),
 ])

@@ -141,22 +141,26 @@
   letter-spacing: var(--display-tracking);
 }
 
-/* Film grain: one small pre-rendered tile, repeated over whatever the element contains.
-   It is a static image with plain opacity, so it costs the compositor almost nothing.
+/* Film grain: three small pre-rendered tiles of specks, repeated over whatever the element
+   contains. Each tile is a different size, so together they never line up into a pattern the
+   eye can catch, even across a 4K screen. They are static images with plain opacity, which
+   costs the compositor almost nothing.
    The element needs `position: relative` (or any positioning) to contain it. */
 @utility grain {
   &::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: url('/art/grain.png') 0 0 / 192px;
+    background-image: url('/art/grain-1.png'), url('/art/grain-2.png'), url('/art/grain-3.png');
     opacity: var(--grain-opacity);
     pointer-events: none;
 
-    /* On dense screens the tile is drawn at half size, so a speck stays about one device
-       pixel and the grain stays fine instead of turning blotchy. */
+    /* On dense screens the tiles are drawn at half size, so a speck stays about one device
+       pixel and the grain stays fine instead of turning blotchy. These are half the tile sizes
+       set in scripts/art.mjs. (`image-set()` would avoid repeating them, but Firefox ignores
+       its resolution when sizing a background.) */
     @media (min-resolution: 2dppx) {
-      background-size: 96px;
+      background-size: 125.5px, 153.5px, 179.5px;
     }
   }
 }

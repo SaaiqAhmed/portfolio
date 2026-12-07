@@ -165,7 +165,7 @@ export function Styleguide() {
 
       <Section
         title="Gradient and grain"
-        intro="Gradients are flat bands of colour that step from one to the next, like the contours of a heat map. A fine film grain sits over them. The grain is one small image repeated, and nothing is blurred or filtered while the page runs."
+        intro="Gradients are flat bands of colour that step from one to the next, like the contours of a heat map. A fine film grain sits over them. The grain is three small images of specks, layered at different sizes so the texture never visibly repeats. Nothing is blurred or filtered while the page runs."
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <figure>
