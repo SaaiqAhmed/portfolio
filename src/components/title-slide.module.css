@@ -8,6 +8,8 @@
   place-items: center;
   min-height: 100dvh;
   overflow: clip;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .backdrop {

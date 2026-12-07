@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { site, type TagKey, type TechKey } from '@content/site'
+import { getProjects } from '@/lib/content'
 import { Button } from '@/components/button'
 import { FlipGroup } from '@/components/flip-card'
 import { ProjectCard } from '@/components/project-card'
@@ -42,24 +43,6 @@ const motion = [
   ['reveal', 'duration-(--duration-reveal) ease-out', 'The title art arriving on load'],
 ]
 
-// PLACEHOLDER: sample projects, until the real content files arrive in Phase 2.
-const projects: { slug: string; title: string; summary: string; tech: TechKey[] }[] = [
-  {
-    slug: 'authowrite',
-    title: 'Authowrite',
-    summary:
-      'Placeholder summary. One or two sentences on what the project does and what it set out to find.',
-    tech: ['python', 'pytorch', 'react', 'sql'],
-  },
-  {
-    slug: 'rental-market-forecasting',
-    title: 'Rental Market Forecasting',
-    summary:
-      'Placeholder summary. One or two sentences on what the project does and what it set out to find.',
-    tech: ['python', 'pandas', 'scikitlearn', 'r'],
-  },
-]
-
 function Section({
   title,
   intro,
@@ -88,7 +71,8 @@ function Sample({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** Every token and shared component of the design system, shown with the live styles. */
-export function Styleguide() {
+export async function Styleguide() {
+  const projects = await getProjects()
   return (
     <div className="mx-auto max-w-page px-gutter pb-24">
       <Section
@@ -220,8 +204,8 @@ export function Styleguide() {
         <Sample title="Project card. Select a card to turn it over. Select it again, or press Escape, to turn it back. Only one card is turned at a time.">
           <div id="cards" className="grid gap-6 sm:grid-cols-[repeat(2,20rem)]">
             <FlipGroup>
-              {projects.map((project) => (
-                <ProjectCard key={project.slug} {...project} />
+              {projects.slice(0, 2).map((project) => (
+                <ProjectCard key={project.slug} project={project} />
               ))}
             </FlipGroup>
           </div>

@@ -1,37 +1,24 @@
-import type { TechKey } from '@content/site'
+import type { Project } from '@/lib/content'
 import { Button } from './button'
 import { FlipCard } from './flip-card'
-import { Placeholder } from './placeholder'
+import { Icon } from './icons'
+import { Picture } from './picture'
 import { TechIcon } from './tech-icon'
 
-type Props = { slug: string; title: string; summary: string; tech: readonly TechKey[] }
-
-/** The plus mark from Lucide (ISC licence). Turned 45 degrees it is the close mark. */
-function Plus({ className }: { className: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className={`size-9 shrink-0 rounded-full p-2 ${className}`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-    >
-      <path d="M5 12h14M12 5v14" />
-    </svg>
-  )
-}
-
 /** A project on the home page: its image and name on the front, the details on the back. */
-export function ProjectCard({ slug, title, summary, tech }: Props) {
+export function ProjectCard({ project }: { project: Project }) {
+  const { slug, title, summary, tech, cover } = project
   return (
     <FlipCard
       label={title}
       front={
         <div className="relative flex flex-col justify-end">
           <div className="absolute inset-0">
-            <Placeholder label={`${title} cover`} />
+            <Picture
+              image={cover}
+              sizes="min(22rem, 78vw, 44vh)"
+              className="size-full object-cover"
+            />
           </div>
           {/* The shade stays dense behind the name, so it reads over any image, even a white one. */}
           <div className="relative flex items-end justify-between gap-4 bg-linear-to-t from-void/90 via-void/70 via-55% to-transparent p-6 pt-24">
@@ -39,7 +26,7 @@ export function ProjectCard({ slug, title, summary, tech }: Props) {
             <p aria-hidden="true" className="display text-h3">
               {title}
             </p>
-            <Plus className="bg-ink text-void" />
+            <Icon name="plus" className="size-9 rounded-full bg-ink p-2 text-void" />
           </div>
         </div>
       }
@@ -58,7 +45,7 @@ export function ProjectCard({ slug, title, summary, tech }: Props) {
             <Button href={`/projects/${slug}`}>
               View project<span className="sr-only">: {title}</span>
             </Button>
-            <Plus className="rotate-45 border border-mute" />
+            <Icon name="plus" className="size-9 rotate-45 rounded-full border border-mute p-2" />
           </div>
         </div>
       }
