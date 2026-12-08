@@ -145,6 +145,10 @@ describe('a message that should not be sent', () => {
   it('is refused when it is not JSON, or is far larger than the form allows', async () => {
     expect(await post('email=visitor@example.org')).toMatchObject({ status: 400 })
     expect(await post({ ...message, message: 'a'.repeat(40_000) })).toMatchObject({ status: 413 })
+    // A body that announces such a size is not read at all.
+    expect(await post(message, { headers: { 'Content-Length': '40000' } })).toMatchObject({
+      status: 413,
+    })
     expect(sent).toEqual([])
   })
 

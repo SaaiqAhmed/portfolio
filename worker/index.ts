@@ -51,6 +51,9 @@ async function contact(request: Request, url: URL, env: Env) {
   if (env.LIMITER && !(await env.LIMITER.limit({ key: ip })).success)
     return reply(429, 'rate_limited')
 
+  // A body that says it is too large is turned away unread. One that does not say how large it
+  // is gets measured once it has been read.
+  if (Number(request.headers.get('Content-Length')) > MAX_LENGTH) return reply(413, 'invalid')
   const text = await request.text()
   if (text.length > MAX_LENGTH) return reply(413, 'invalid')
   let body: unknown
