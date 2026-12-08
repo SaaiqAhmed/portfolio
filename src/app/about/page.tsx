@@ -76,12 +76,18 @@ export default async function AboutPage() {
               aria-label={`Photos: ${title}`}
               className="scroll-row -mr-gutter mt-8 gap-3 pr-gutter"
             >
-              {photos.map((photo, index) => (
+              {photos.map((photo, place) => (
                 <li
-                  key={index}
+                  key={place}
                   className={`h-[clamp(8rem,26vh,18rem)] shrink-0 overflow-hidden rounded-chip ${photo.src ? '' : 'aspect-[4/3]'}`}
                 >
-                  <Picture image={photo} sizes="24rem" className="h-full w-auto max-w-none" />
+                  <Picture
+                    image={photo}
+                    sizes="24rem"
+                    // The page opens on the first event, so its first photo should not wait.
+                    priority={index === 0 && place === 0}
+                    className="h-full w-auto max-w-none"
+                  />
                 </li>
               ))}
             </ul>
