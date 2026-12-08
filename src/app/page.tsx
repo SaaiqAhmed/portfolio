@@ -9,7 +9,7 @@ import { Icon, linkedinPath } from '@/components/icons'
 import { Picture } from '@/components/picture'
 import { ProjectCard } from '@/components/project-card'
 import { Scroller } from '@/components/scroller'
-import { TitleSlide } from '@/components/title-slide'
+import { Corona, TitleSlide } from '@/components/title-slide'
 import { getProjects } from '@/lib/content'
 
 export const metadata: Metadata = { alternates: { canonical: '/' } }
@@ -48,17 +48,7 @@ export default async function HomePage() {
                 it room under the bar, and the photo sits right of centre to balance it. The
                 largest size keeps the glow off the text once the page stops growing. */}
             <div className="relative left-[calc(var(--body)*0.11)] mx-auto mt-[calc(var(--body)*0.24)] mb-[calc(var(--body)*0.09)] size-(--body) [--body:min(60vw,30vh)] beside:[--body:min(29vw,46vh,32rem)]">
-              <picture>
-                <source srcSet="/art/corona.avif" type="image/avif" />
-                <img
-                  className="absolute top-1/2 left-1/2 -z-2 size-[200%] max-w-none -translate-1/2"
-                  src="/art/corona.webp"
-                  alt=""
-                  width={1600}
-                  height={1600}
-                  loading="lazy"
-                />
-              </picture>
+              <Corona className="absolute top-1/2 left-1/2 -z-2 size-[200%] max-w-none -translate-1/2" />
               <Picture
                 image={site.photo}
                 // One size that covers both layouts, so the photo is not fetched too small.

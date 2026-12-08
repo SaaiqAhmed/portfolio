@@ -1,21 +1,38 @@
 import { site } from '@content/site'
 import styles from './title-slide.module.css'
 
+/**
+ * The site's gradient art, which scripts/art.mjs draws. `priority` is for the title slide,
+ * where it is the first thing a visitor sees; anywhere else it waits until it is needed.
+ */
+export function Corona({
+  className,
+  priority = false,
+}: {
+  className?: string
+  priority?: boolean
+}) {
+  return (
+    <picture>
+      <source srcSet="/art/corona.avif" type="image/avif" />
+      <img
+        className={className}
+        src="/art/corona.webp"
+        alt=""
+        width={1600}
+        height={1600}
+        loading={priority ? undefined : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
+      />
+    </picture>
+  )
+}
+
 export function TitleSlide() {
   return (
     <section className={styles.slide} aria-labelledby="title">
       <div className={`${styles.backdrop} grain`} aria-hidden="true">
-        <picture>
-          <source srcSet="/art/corona.avif" type="image/avif" />
-          <img
-            className={styles.art}
-            src="/art/corona.webp"
-            alt=""
-            width={1600}
-            height={1600}
-            fetchPriority="high"
-          />
-        </picture>
+        <Corona className={styles.art} priority />
       </div>
       <div className={styles.text}>
         <h1 id="title" className={`${styles.name} display`}>
