@@ -71,7 +71,8 @@ name, the paragraph and photo on the home page, the résumé file, your LinkedIn
 the project tags and the list of technologies.
 
 A technology with an `icon` shows that logo; the value is a slug from
-[simpleicons.org](https://simpleicons.org). Leave `icon` out and the name is shown as a chip.
+[simpleicons.org](https://simpleicons.org). With no `icon`, or with a slug that set does not
+have, the name is shown as a chip. So if a logo does not appear, check the slug's spelling.
 
 ### Projects
 

@@ -10,8 +10,6 @@ export function TechIcon({ tech, withName = false }: { tech: TechKey; withName?:
   const { name, icon }: { name: string; icon?: string } = site.tech[tech]
   const logo =
     icon && (icons as Record<string, SimpleIcon>)[`si${icon[0]?.toUpperCase()}${icon.slice(1)}`]
-  if (icon && !logo)
-    throw new Error(`content/site.ts: simpleicons.org has no icon called "${icon}" (for ${name})`)
 
   if (!logo) {
     return <span className="rounded-chip border border-line px-1.5 py-0.5 text-micro">{name}</span>
