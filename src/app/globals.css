@@ -71,6 +71,10 @@
     font-synthesis: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Room for the scrollbar is kept on every page, so nothing jumps sideways between a short
+       page and a long one. It matters for more than looks: a scrollbar that appears part way
+       through a page change crashes WebKit. `scrollbar-gutter` does not prevent that. */
+    overflow-y: scroll;
   }
 
   body {
