@@ -311,7 +311,9 @@ Links to the old address stop working at that point.
   the Worker stores and logs nothing. Cloudflare's Worker logs are turned off in
   `wrangler.jsonc`.
 - **Headers.** [public/\_headers](public/_headers) tells Cloudflare to send the security headers
-  with every file. They do not apply under `npm run dev`.
+  with every file. It also says how long a browser may keep each kind of file: the built files
+  and the copies of your pictures for good, because their names change whenever their contents
+  do, and the background art for a day. None of this applies under `npm run dev`.
 - **Content Security Policy.** After each build, [scripts/postbuild.mjs](scripts/postbuild.mjs)
   writes a policy into every page: the site's own files, the scripts built into that page
   (each named by its fingerprint), Turnstile, and nothing else. Inline styles and `eval` are not

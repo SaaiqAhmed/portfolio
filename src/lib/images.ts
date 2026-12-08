@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-type Entry = { width: number; height: number; widths: number[] }
+type Entry = { width: number; height: number; widths: number[]; print: string }
 
 let manifest: Record<string, Entry> | undefined
 
@@ -25,8 +25,8 @@ export function sources(src: string) {
     throw new Error(
       `content/images/${src} was not found. Restart \`npm run dev\` after adding a picture.`,
     )
-  const { width, height, widths } = picture
-  const stem = `/img/${src}`
+  const { width, height, widths, print } = picture
+  const stem = `/img/${src}.${print}`
   const set = (format: string) => widths.map((w) => `${stem}-${w}.${format} ${w}w`).join(', ')
   return {
     width,
