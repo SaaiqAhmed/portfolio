@@ -6,8 +6,8 @@ import { Gallery } from '@/components/gallery'
 import { Icon } from '@/components/icons'
 import { Page } from '@/components/page'
 import { Picture } from '@/components/picture'
-import { Tag } from '@/components/tag'
-import { TechIcon } from '@/components/tech-icon'
+import { Tags } from '@/components/tag'
+import { TechList } from '@/components/tech-icon'
 import { getProjects } from '@/lib/content'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -31,8 +31,6 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function ProjectPage(props: Props) {
   const { title, year, tags, tech, cover, gallery, github, team, Body } = await getProject(props)
-  const chip =
-    'inline-flex min-h-9 items-center rounded-full border border-line px-3.5 text-small font-semibold'
 
   return (
     <Page className="pt-[calc(var(--spacing-nav)+1.5rem)] pb-24">
@@ -60,13 +58,7 @@ export default async function ProjectPage(props: Props) {
               <h1 className="display text-h2">{title}</h1>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <p className="text-small text-mute tabular-nums">{year}</p>
-                <ul aria-label="Tags" className="flex flex-wrap gap-2">
-                  {tags.map((tag) => (
-                    <li key={tag} className="flex">
-                      <Tag tag={tag} />
-                    </li>
-                  ))}
-                </ul>
+                <Tags tags={tags} className="flex flex-wrap gap-2" />
               </div>
             </div>
 
@@ -74,13 +66,11 @@ export default async function ProjectPage(props: Props) {
               <h2 id="stack" className="text-small text-mute">
                 Built with
               </h2>
-              <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-small font-medium">
-                {tech.map((key) => (
-                  <li key={key} className="flex">
-                    <TechIcon tech={key} withName />
-                  </li>
-                ))}
-              </ul>
+              <TechList
+                tech={tech}
+                withName
+                className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-small font-medium"
+              />
             </section>
 
             {github && (
@@ -107,7 +97,9 @@ export default async function ProjectPage(props: Props) {
                           <Icon name="arrow-up-right" className="size-3.5" />
                         </Button>
                       ) : (
-                        <span className={chip}>{name}</span>
+                        <span className="inline-flex min-h-9 items-center rounded-full border border-line px-3.5 text-small font-semibold">
+                          {name}
+                        </span>
                       )}
                     </li>
                   ))}

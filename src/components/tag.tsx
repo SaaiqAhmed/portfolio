@@ -9,7 +9,7 @@ const fills = {
 }
 
 /** A project tag, such as "Personal", filled with the colour set for it in the site config. */
-export function Tag({ tag }: { tag: TagKey }) {
+function Tag({ tag }: { tag: TagKey }) {
   const { label, colour } = site.tags[tag]
   return (
     <span
@@ -17,5 +17,18 @@ export function Tag({ tag }: { tag: TagKey }) {
     >
       {label}
     </span>
+  )
+}
+
+/** A project's tags, as a list. */
+export function Tags({ tags, className }: { tags: readonly TagKey[]; className?: string }) {
+  return (
+    <ul aria-label="Tags" className={className}>
+      {tags.map((tag) => (
+        <li key={tag} className="flex">
+          <Tag tag={tag} />
+        </li>
+      ))}
+    </ul>
   )
 }

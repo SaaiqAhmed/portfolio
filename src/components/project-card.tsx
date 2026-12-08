@@ -3,7 +3,7 @@ import { Button } from './button'
 import { FlipCard } from './flip-card'
 import { Icon } from './icons'
 import { Picture } from './picture'
-import { TechIcon } from './tech-icon'
+import { TechList } from './tech-icon'
 
 /** A project on the home page: its image and name on the front, the details on the back. */
 export function ProjectCard({ project }: { project: Project }) {
@@ -33,13 +33,11 @@ export function ProjectCard({ project }: { project: Project }) {
       back={
         <div className="flex flex-col gap-5 rounded-card border border-line bg-surface p-6">
           <h3 className="display text-h3">{title}</h3>
-          <ul aria-label="Built with" className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            {tech.map((key) => (
-              <li key={key} className="flex">
-                <TechIcon tech={key} />
-              </li>
-            ))}
-          </ul>
+          <TechList
+            tech={tech}
+            label="Built with"
+            className="flex flex-wrap items-center gap-x-4 gap-y-2"
+          />
           <p className="text-small text-mute">{summary}</p>
           <div className="mt-auto flex items-end justify-between gap-4">
             <Button href={`/projects/${slug}`}>
