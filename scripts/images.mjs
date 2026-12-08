@@ -12,9 +12,11 @@ const WIDTHS = [320, 480, 640, 800, 960, 1280, 1920]
 
 const posix = (file) => file.split(path.sep).join('/')
 
-const modified = (file) =>
+// When a file last changed. A picture replaced by an older file keeps that file's own date, so
+// the date the contents were written is not enough. The date the file itself changed is.
+const changed = (file) =>
   stat(file).then(
-    (stats) => stats.mtimeMs,
+    (stats) => Math.max(stats.mtimeMs, stats.ctimeMs),
     () => 0,
   )
 
@@ -29,10 +31,12 @@ for (const file of sources) {
   const meta = await sharp(source).metadata()
   // A phone photo can be stored on its side with a note to turn it; use the turned size.
   const { width, height } = meta.autoOrient ?? meta
-  const widths = [...WIDTHS.filter((w) => w < width), Math.min(width, WIDTHS.at(-1))]
+  const widest = Math.min(width, WIDTHS.at(-1))
+  const widths = [...WIDTHS.filter((w) => w < widest), widest]
   manifest[file] = { width, height, widths }
 
-  const stem = `${OUT}/${file.replace(/\.\w+$/, '')}`
+  // The copies keep the picture's whole name, so cover.png and cover.jpg stay apart.
+  const stem = `${OUT}/${file}`
   await mkdir(path.dirname(stem), { recursive: true })
   for (const w of widths) {
     const copy = sharp(source).autoOrient().resize(w)
@@ -43,7 +47,7 @@ for (const file of sources) {
       const out = `${stem}-${w}.${format}`
       wanted.add(out)
       // Encoding is slow, so a copy that is newer than its picture is kept as it is.
-      if ((await modified(out)) < (await modified(source)))
+      if ((await changed(out)) < (await changed(source)))
         await copy.clone()[format](options).toFile(out)
     }
   }

@@ -48,7 +48,7 @@ describe('checking a project file', () => {
     const withCover = (src: string) => ({ ...project, cover: { src, alt: 'A chart' } })
     expect(problems(projectSchema, withCover('forecast/cover.png'))).toEqual([])
     expect(problems(projectSchema, withCover('forecast/missing.png'))).toEqual([
-      `${FILE}: cover.src: there is no such file in content/images`,
+      `${FILE}: cover.src: there is no such file in content/images (restart \`npm run dev\` after adding one)`,
     ])
   })
 

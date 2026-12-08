@@ -20,8 +20,13 @@ export const hasImage = (src: string) => src in pictures()
 
 /** Everything an `<img>` needs to offer the browser the right copy of a picture. */
 export function sources(src: string) {
-  const { width, height, widths } = pictures()[src]!
-  const stem = `/img/${src.replace(/\.\w+$/, '')}`
+  const picture = pictures()[src]
+  if (!picture)
+    throw new Error(
+      `content/images/${src} was not found. Restart \`npm run dev\` after adding a picture.`,
+    )
+  const { width, height, widths } = picture
+  const stem = `/img/${src}`
   const set = (format: string) => widths.map((w) => `${stem}-${w}.${format} ${w}w`).join(', ')
   return {
     width,

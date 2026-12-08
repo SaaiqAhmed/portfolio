@@ -121,7 +121,8 @@ cover:
 ```
 
 The build makes the smaller copies each screen needs. Use the largest original you have. Every
-picture needs `alt` text. A picture with no `src` is drawn as a labelled placeholder.
+picture needs `alt` text. A picture with no `src` is drawn as a labelled placeholder. Restart
+`npm run dev` after adding a picture, since the copies are made when it starts.
 
 The résumé is a file in [public/](public/); replace it and, if its name changed, update `resume`
 in `content/site.ts`.
