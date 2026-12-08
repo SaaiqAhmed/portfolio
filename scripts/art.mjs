@@ -78,18 +78,17 @@ function ramp(stops, plateau = 0.18) {
 }
 
 /**
- * Renders one artwork. `shade(x, y)` returns [heat, alpha, shadow] for a point, where y runs
- * from -1 (top) to 1 and x is scaled by the aspect ratio. Art fades out through alpha, so it
- * sits on the page background with no visible edge at any size.
+ * Renders one square artwork. `shade(x, y)` returns [heat, alpha, shadow] for a point, where
+ * x and y each run from -1 (left, top) to 1. Art fades out through alpha, so it sits on the
+ * page background with no visible edge at any size.
  */
-async function render({ file, width, height, colours, shade }) {
-  const pixels = new Uint8ClampedArray(width * height * 4)
+async function render({ file, size, colours, shade }) {
+  const pixels = new Uint8ClampedArray(size * size * 4)
   const random = mulberry32(1)
-  const aspect = width / height
-  for (let row = 0, o = 0; row < height; row++) {
-    const y = ((row + 0.5) / height) * 2 - 1
-    for (let col = 0; col < width; col++, o += 4) {
-      const x = (((col + 0.5) / width) * 2 - 1) * aspect
+  for (let row = 0, o = 0; row < size; row++) {
+    const y = ((row + 0.5) / size) * 2 - 1
+    for (let col = 0; col < size; col++, o += 4) {
+      const x = ((col + 0.5) / size) * 2 - 1
       const [heat, alpha, shadow = 0] = shade(x, y)
       const rgb = colours[Math.round(clamp01(heat) * 1023)]
       // Half a level of noise before rounding stops dark gradients from banding.
@@ -98,7 +97,9 @@ async function render({ file, width, height, colours, shade }) {
       pixels[o + 3] = alpha * 255 + dither
     }
   }
-  const image = sharp(Buffer.from(pixels.buffer), { raw: { width, height, channels: 4 } })
+  const image = sharp(Buffer.from(pixels.buffer), {
+    raw: { width: size, height: size, channels: 4 },
+  })
   await Promise.all([
     image.clone().avif({ quality: 62, effort: 6 }).toFile(`${OUT}/${file}.avif`),
     image.clone().webp({ quality: 84, alphaQuality: 92, effort: 6 }).toFile(`${OUT}/${file}.webp`),
@@ -162,8 +163,7 @@ await mkdir(OUT, { recursive: true })
 await Promise.all([
   render({
     file: 'corona',
-    width: 1600,
-    height: 1600,
+    size: 1600,
     colours: ramp([
       [0, '#1b220b'],
       [0.2, '#4a6016'],
