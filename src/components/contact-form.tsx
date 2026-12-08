@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState, type FormEvent } from 'react'
-import { checkContact, type ContactErrors } from '@/lib/contact'
+import { checkContact, MESSAGE_MAX, type ContactErrors } from '@/lib/contact'
 import { Button } from './button'
 
 declare global {
@@ -163,7 +163,7 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
         <label htmlFor="message" className="text-small font-semibold">
           Message
         </label>
-        <textarea {...field('message')} rows={5} maxLength={5000} />
+        <textarea {...field('message')} rows={5} maxLength={MESSAGE_MAX} />
         {error('message')}
       </div>
       {/* A trap for bots, which fill in every field. People never see it or reach it. */}
