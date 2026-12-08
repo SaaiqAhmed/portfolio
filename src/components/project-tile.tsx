@@ -5,8 +5,11 @@ import { Tag } from './tag'
 import { TechIcon } from './tech-icon'
 import styles from './catalogue.module.css'
 
-/** A project in the catalogue, laid out as a card or as a row by the list that holds it. */
-export function ProjectTile({ project }: { project: Project }) {
+/**
+ * A project in the catalogue, laid out as a card or as a row by the list that holds it.
+ * `priority` is for the tile the page opens on, whose picture should not wait to load.
+ */
+export function ProjectTile({ project, priority }: { project: Project; priority?: boolean }) {
   const { slug, title, year, tags, tech, cover } = project
   return (
     <article className={styles.tile}>
@@ -15,6 +18,7 @@ export function ProjectTile({ project }: { project: Project }) {
           image={cover}
           sizes="(min-width: 96rem) 22rem, (min-width: 42rem) 33vw, 100vw"
           className="size-full object-cover"
+          priority={priority}
         />
       </div>
       <h2 className={`${styles.title} display text-h3`}>

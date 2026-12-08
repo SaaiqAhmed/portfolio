@@ -23,12 +23,12 @@ export default async function ProjectsPage() {
     <Page>
       <h1 className="display mb-12 text-h1">Projects</h1>
       <Catalogue
-        items={projects.map((project) => ({
+        items={projects.map((project, index) => ({
           slug: project.slug,
           tech: project.tech,
           year: project.year,
           tags: project.tags,
-          tile: <ProjectTile project={project} />,
+          tile: <ProjectTile project={project} priority={index === 0} />,
         }))}
         facets={[
           {
