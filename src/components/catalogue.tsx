@@ -133,10 +133,10 @@ function Shelves({
           className={styles.tiles}
           data-view={view}
           // Lets the project page know that its visitor came from here. A click that opens the
-          // project in another tab or window leaves this one on the list.
+          // project in another tab or window, or saves it, leaves this one on the list.
           onClickCapture={(event) => {
             const link = (event.target as Element).closest('a')
-            if (link && !(event.ctrlKey || event.metaKey || event.shiftKey))
+            if (link && !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey))
               leavingList(link.pathname)
           }}
         >
