@@ -67,3 +67,7 @@ type SiteConfig = {
 
 export type TagKey = keyof typeof site.tags
 export type TechKey = keyof typeof site.tech
+
+/** Every tag and every technology, in the order given above. */
+export const tagKeys = Object.keys(site.tags) as TagKey[]
+export const techKeys = Object.keys(site.tech) as TechKey[]

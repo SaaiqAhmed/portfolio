@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { site, type TagKey, type TechKey } from '@content/site'
+import { site, tagKeys, techKeys } from '@content/site'
 import { Catalogue } from '@/components/catalogue'
 import { Page } from '@/components/page'
 import { ProjectTile } from '@/components/project-tile'
@@ -34,9 +34,10 @@ export default async function ProjectsPage() {
           {
             group: 'tech',
             label: 'Technology',
-            options: used(Object.keys(site.tech) as TechKey[], (project) => project.tech).map(
-              (key) => ({ value: key, label: site.tech[key].name }),
-            ),
+            options: used(techKeys, (project) => project.tech).map((key) => ({
+              value: key,
+              label: site.tech[key].name,
+            })),
           },
           {
             group: 'year',
@@ -46,9 +47,10 @@ export default async function ProjectsPage() {
           {
             group: 'tag',
             label: 'Tag',
-            options: used(Object.keys(site.tags) as TagKey[], (project) => project.tags).map(
-              (key) => ({ value: key, label: site.tags[key].label }),
-            ),
+            options: used(tagKeys, (project) => project.tags).map((key) => ({
+              value: key,
+              label: site.tags[key].label,
+            })),
           },
         ]}
       />

@@ -4,13 +4,11 @@ import { cache } from 'react'
 import * as runtime from 'react/jsx-runtime'
 import { parse } from 'yaml'
 import { z } from 'zod'
-import { site, type TagKey, type TechKey } from '@content/site'
+import { tagKeys, techKeys } from '@content/site'
 import { hasImage } from './images'
 
 // The shape of the content files in content/. Every file is checked against these at build
 // time, so a typo or a missing field stops the build with the file and the field named.
-
-const keys = <K extends string>(record: Record<K, unknown>) => Object.keys(record) as [K, ...K[]]
 
 /** A picture. Leave `src` out and the site draws a labelled placeholder in its place. */
 const image = z.strictObject({
@@ -32,8 +30,8 @@ export const projectSchema = z.strictObject({
   title: z.string().min(1),
   year: when.year,
   summary: z.string().min(1).max(200),
-  tags: z.array(z.enum(keys<TagKey>(site.tags))).min(1),
-  tech: z.array(z.enum(keys<TechKey>(site.tech))).min(1),
+  tags: z.array(z.enum(tagKeys)).min(1),
+  tech: z.array(z.enum(techKeys)).min(1),
   cover: image,
   gallery: z.array(image).default([]),
   github: z.url().optional(),
