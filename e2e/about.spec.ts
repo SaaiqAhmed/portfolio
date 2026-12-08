@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from './helpers'
+import { atEnd, expect, test, timelineEntries as entries } from './helpers'
 
-const entries = (page: Page) => page.locator('main ol > li')
 const map = (page: Page) => page.locator('[data-map]')
 /** How much of the flight path is drawn, in the map's own units. */
 const drawn = (page: Page) =>
@@ -12,10 +11,6 @@ const drawn = (page: Page) =>
 /** The place in the list of whichever entry is on the stage. */
 const current = (page: Page) =>
   entries(page).evaluateAll((items) => items.findIndex((item) => item.hasAttribute('data-current')))
-const atEnd = (page: Page) =>
-  page.evaluate(
-    () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1,
-  )
 
 test.describe('the timeline on the About page', () => {
   test.beforeEach(async ({ page, visit }) => {

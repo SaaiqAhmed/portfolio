@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { atRest, expect, settleOn, test } from './helpers'
+import { atRest, expect, featuredCards, settleOn, test } from './helpers'
 
 const top = (section: Locator) =>
   section.evaluate((element) => Math.round(element.getBoundingClientRect().top))
@@ -77,7 +77,7 @@ test.describe('the row of featured projects', () => {
   test('scrolls sideways without moving the page', async ({ page, isMobile }) => {
     const longer = await row(page).evaluate((list) => list.scrollWidth > list.clientWidth + 1)
     test.skip(!longer, 'Every featured project fits on this screen')
-    const cards = row(page).locator('> li')
+    const cards = featuredCards(page)
     const before = await page.evaluate(() => window.scrollY)
     const edge = (await cards.first().boundingBox())!.x
 
@@ -102,7 +102,7 @@ test.describe('the row of featured projects', () => {
     const back = page.getByRole('button', { name: 'Scroll back' })
     const forward = page.getByRole('button', { name: 'Scroll forward' })
     test.skip(!(await forward.isVisible()), 'No mouse here, or every project fits on screen')
-    const cards = row(page).locator('> li')
+    const cards = featuredCards(page)
 
     await expect(back).toBeDisabled()
     await expect(cards.first()).toBeInViewport({ ratio: 0.99 })
@@ -121,7 +121,7 @@ test.describe('the row of featured projects', () => {
   })
 
   test('brings each card fully into view as the keyboard reaches it', async ({ page }) => {
-    const cards = row(page).locator('> li')
+    const cards = featuredCards(page)
     await cards.first().getByRole('button').focus()
     for (const card of await cards.all()) {
       await expect(card.getByRole('button')).toBeFocused()
@@ -133,8 +133,7 @@ test.describe('the row of featured projects', () => {
 })
 
 test.describe('a project card', () => {
-  const cards = (page: Page) =>
-    page.getByRole('list', { name: 'Featured projects' }).locator('> li')
+  const cards = featuredCards
   const toggle = (card: Locator) => card.getByRole('button')
   // A plain selector: the link is only in the accessibility tree while the back is showing.
   const link = (card: Locator) => card.locator('a')

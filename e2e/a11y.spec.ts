@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { expect, PAGES, settleOn, test } from './helpers'
+import { expect, featuredCards, PAGES, settleOn, test, timelineEntries } from './helpers'
 
 /** Runs axe's WCAG 2.2 A and AA rules over the page as it stands, and expects no failures. */
 async function check(page: Page) {
@@ -35,7 +35,7 @@ test.describe('the automated accessibility checks pass', () => {
 
   test('with a project card turned over', async ({ page, visit }) => {
     await visit('/')
-    const card = page.getByRole('list', { name: 'Featured projects' }).locator('> li').first()
+    const card = featuredCards(page).first()
     await settleOn(card)
     await card.getByRole('button').click()
     await expect(card.getByRole('button')).toHaveAttribute('aria-expanded', 'true')
@@ -64,7 +64,7 @@ test.describe('the automated accessibility checks pass', () => {
   test('with the timeline scrolled to its end', async ({ page, visit }) => {
     await visit('/about')
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await expect(page.locator('main ol > li').last()).toHaveCSS('opacity', '1')
+    await expect(timelineEntries(page).last()).toHaveCSS('opacity', '1')
     await check(page)
   })
 })

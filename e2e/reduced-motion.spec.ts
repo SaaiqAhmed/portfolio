@@ -1,4 +1,4 @@
-import { expect, settleOn, test } from './helpers'
+import { atEnd, expect, featuredCards, settleOn, test, timelineEntries } from './helpers'
 
 // What a visitor gets who has asked their device for less motion.
 test.use({ reducedMotion: 'reduce' })
@@ -6,8 +6,7 @@ test.use({ reducedMotion: 'reduce' })
 test.describe('with reduced motion', () => {
   test('the timeline is a plain list beside the rail', async ({ page, visit }) => {
     await visit('/about')
-    const entries = page.locator('main ol > li')
-    const boxes = await entries.evaluateAll((items) =>
+    const boxes = await timelineEntries(page).evaluateAll((items) =>
       items.map((item) => {
         const { top, bottom, left } = item.getBoundingClientRect()
         return { top, bottom, left, opacity: getComputedStyle(item).opacity }
@@ -43,18 +42,10 @@ test.describe('with reduced motion', () => {
     await expect(map).toHaveAttribute('data-arrived')
     // Both cities are named from the start, and the line between them is whole.
     for (const city of await map.locator('g').all()) await expect(city).toHaveCSS('opacity', '1')
-    const line = await map
-      .locator('path')
-      .last()
-      .evaluate((path: SVGPathElement) => path.getTotalLength())
-    expect(line).toBeGreaterThan(0)
+    expect(finished.line).toBeGreaterThan(0)
 
     // Nothing about it changes as the page scrolls past.
-    const atEnd = () =>
-      page.evaluate(
-        () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1,
-      )
-    for (let moves = 0; moves < 60 && !(await atEnd()); moves++) {
+    for (let moves = 0; moves < 60 && !(await atEnd(page)); moves++) {
       await scroll(0.6)
       expect(await picture()).toEqual(finished)
     }
@@ -62,7 +53,7 @@ test.describe('with reduced motion', () => {
 
   test('a project card swaps faces with a cross-fade, not a turn', async ({ page, visit }) => {
     await visit('/')
-    const card = page.getByRole('list', { name: 'Featured projects' }).locator('> li').first()
+    const card = featuredCards(page).first()
     const toggle = card.getByRole('button')
     const back = card.locator(`[id="${await toggle.getAttribute('aria-controls')}"]`)
     const front = back.locator('xpath=preceding-sibling::*')

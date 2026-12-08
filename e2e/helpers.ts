@@ -47,9 +47,24 @@ export async function navLink(page: Page, name: string) {
   return link
 }
 
+/** The timeline's entries on the About page: its events and its map. */
+export const timelineEntries = (page: Page) => page.locator('main ol > li')
+
+/** The cards in the row of featured projects on the home page. */
+export const featuredCards = (page: Page) =>
+  page.getByRole('list', { name: 'Featured projects' }).locator('> li')
+
+/** Whether the page has been scrolled as far down as it goes. */
+export const atEnd = (page: Page) =>
+  page.evaluate(
+    () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1,
+  )
+
 const EXPECTED = [
-  // An answer the test asked for, such as a 404 page or a failed send.
-  /^Failed to load resource/,
+  // A failure the test asked for: an address that is meant to have no page, a send that is
+  // meant to fail, or the spam check when a test blocks it. Any other file that fails to load
+  // is a fault.
+  /^Failed to load resource.* \(\S*(\/no-such-|\/api\/contact|challenges\.cloudflare\.com)\S*\)$/,
   // WebKit's report of a page that Next was fetching ahead of time when the test moved on.
   /127\.0\.0\.1:8787\S* due to access control checks/,
 ]
