@@ -148,6 +148,10 @@ npm test            # unit tests
 npm run test:e2e    # browser tests
 ```
 
+On Windows, if every unit test file fails with "Vitest failed to find the runner", the terminal
+has the project's drive letter in lower case (`d:\…`). Vitest 4 trips over that. Change to the
+same folder with a capital letter (`cd D:\…`) and run the tests again.
+
 The browser tests need their browsers once: `npx playwright install chromium webkit firefox`.
 
 `npm run test:e2e` builds the site with Cloudflare's test key for the spam check, serves it with
