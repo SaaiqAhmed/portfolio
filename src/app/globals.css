@@ -288,6 +288,21 @@
   letter-spacing: var(--display-tracking);
 }
 
+/* A row that scrolls sideways under a finger, a trackpad or the keyboard, with no scrollbar
+   drawn beneath it. */
+@utility scroll-row {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  /* Safari before 18.2 does not know `scrollbar-width`. */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Film grain: three small pre-rendered tiles of specks, repeated over whatever the element
    contains. Each tile is a different size, so together they never line up into a pattern the
    eye can catch, even across a 4K screen. They are static images with plain opacity, which

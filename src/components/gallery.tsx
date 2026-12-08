@@ -51,7 +51,7 @@ export function Gallery({ label, slides }: { label: string; slides: Slide[] }) {
           const row = event.currentTarget
           setCurrent(Math.round(row.scrollLeft / row.clientWidth))
         }}
-        className="flex aspect-[16/10] snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-card bg-surface [scrollbar-width:none] motion-safe:scroll-smooth"
+        className="scroll-row aspect-[16/10] snap-x snap-mandatory rounded-card bg-surface motion-safe:scroll-smooth"
       >
         {slides.map(({ picture }, index) => (
           <div
@@ -72,7 +72,7 @@ export function Gallery({ label, slides }: { label: string; slides: Slide[] }) {
         <div className="mt-3 flex items-center gap-3">
           <ul
             ref={thumbnails}
-            className="relative flex min-w-0 flex-1 gap-3 overflow-x-auto p-1 [scrollbar-width:none] motion-safe:scroll-smooth"
+            className="scroll-row relative min-w-0 flex-1 gap-3 p-1 motion-safe:scroll-smooth"
           >
             {slides.map(({ alt, thumbnail }, index) => (
               <li key={index} className="shrink-0">

@@ -59,7 +59,7 @@ export function Scroller({ label, children }: { label: string; children: ReactNo
         ref={track}
         aria-label={label}
         onFocus={reveal}
-        className="-mx-(--bleed) -my-10 flex snap-x snap-mandatory scroll-px-(--bleed) gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain px-(--bleed) py-10 [--bleed:calc(max(0px,(100vw_-_var(--container-page))_/_2)_+_var(--spacing-gutter))] [scrollbar-width:none] motion-safe:scroll-smooth"
+        className="scroll-row -mx-(--bleed) -my-10 snap-x snap-mandatory scroll-px-(--bleed) gap-6 px-(--bleed) py-10 [--bleed:calc(max(0px,(100vw_-_var(--container-page))_/_2)_+_var(--spacing-gutter))] motion-safe:scroll-smooth"
       >
         {children}
       </ul>

@@ -74,7 +74,7 @@ export default async function AboutPage() {
             <ul
               tabIndex={0}
               aria-label={`Photos: ${title}`}
-              className="-mr-gutter mt-8 flex gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain pr-gutter [scrollbar-width:none]"
+              className="scroll-row -mr-gutter mt-8 gap-3 pr-gutter"
             >
               {photos.map((photo, index) => (
                 <li
