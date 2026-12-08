@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react'
 import { Button } from './button'
 import { Icon } from './icons'
 
@@ -37,6 +37,19 @@ export function Scroller({ label, children }: { label: string; children: ReactNo
     row.scrollBy({ left: direction * distance })
   }
 
+  // Left alone, a browser scrolls an item the keyboard has reached only until its nearest
+  // edge shows, and the snapping then pulls the row back, which leaves the item cut off.
+  // This takes the row to the item's own resting place. A click needs no such help.
+  const reveal = (event: FocusEvent<HTMLUListElement>) => {
+    const row = event.currentTarget
+    const item = [...row.children].find((child) => child.contains(event.target))
+    if (!item || !event.target.matches(':focus-visible')) return
+    const [inner, outer] = [item.getBoundingClientRect(), row.getBoundingClientRect()]
+    if (inner.left < outer.left || inner.right > outer.right)
+      // A frame later, because WebKit's own scroll comes after this event and would cancel it.
+      requestAnimationFrame(() => item.scrollIntoView({ inline: 'start', block: 'nearest' }))
+  }
+
   return (
     <div>
       {/* The row runs to both edges of the screen, however wide the page around it is, and
@@ -45,6 +58,7 @@ export function Scroller({ label, children }: { label: string; children: ReactNo
       <ul
         ref={track}
         aria-label={label}
+        onFocus={reveal}
         className="-mx-(--bleed) -my-10 flex snap-x snap-mandatory scroll-px-(--bleed) gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain px-(--bleed) py-10 [--bleed:calc(max(0px,(100vw_-_var(--container-page))_/_2)_+_var(--spacing-gutter))] [scrollbar-width:none] motion-safe:scroll-smooth"
       >
         {children}
