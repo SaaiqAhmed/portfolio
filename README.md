@@ -333,6 +333,10 @@ What that policy cannot do, because the pages are files and not answers written 
   site being framed is sent by `_headers` instead.
 - It does not enforce Trusted Types.
 
+A policy that travels inside the page also has a cost in speed: Chrome does not look ahead for
+files to fetch while such a page is still arriving. Each page's head therefore names the picture
+the page opens on, so that picture is fetched at once all the same.
+
 The `Strict-Transport-Security` header covers the site's own host name only. Add
 `includeSubDomains` in `public/_headers` once you know every subdomain will use HTTPS.
 
