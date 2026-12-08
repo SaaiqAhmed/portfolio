@@ -202,7 +202,7 @@ export async function Styleguide() {
         </Sample>
 
         <Sample title="Project card. Select a card to turn it over. Select it again, or press Escape, to turn it back. Only one card is turned at a time.">
-          <div id="cards" className="grid gap-6 sm:grid-cols-[repeat(2,20rem)]">
+          <div id="cards" className="grid grid-cols-[repeat(auto-fit,minmax(0,20rem))] gap-6">
             <FlipGroup>
               {projects.slice(0, 2).map((project) => (
                 <ProjectCard key={project.slug} project={project} />
