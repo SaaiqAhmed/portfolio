@@ -1,0 +1,94 @@
+import { expect, navLink, PAGES, PROJECT, settleOn, test } from './helpers'
+
+test.describe('the bar at the top', () => {
+  for (const path of PAGES) {
+    test(`leads to the contact form from ${path}`, async ({ page, visit }) => {
+      await visit(path)
+      await (await navLink(page, 'Contact')).click()
+
+      await expect(page).toHaveURL('/#contact')
+      await expect(page.getByRole('heading', { name: 'Get in touch' })).toBeInViewport()
+      await expect(page.getByLabel('Your email')).toBeVisible()
+    })
+  }
+
+  test('marks where the visitor is', async ({ page, visit }) => {
+    await visit(PROJECT)
+    await expect(await navLink(page, 'Projects')).toHaveAttribute('aria-current', 'page')
+    await expect(await navLink(page, 'About Me')).not.toHaveAttribute('aria-current')
+
+    // Contact is a section of the home page, so it is marked while that section is on screen.
+    await (await navLink(page, 'Contact')).click()
+    await expect(await navLink(page, 'Contact')).toHaveAttribute('aria-current', 'location')
+    await expect(await navLink(page, 'Projects')).not.toHaveAttribute('aria-current')
+  })
+
+  test('changes page without loading the site again', async ({ page, visit }) => {
+    await visit('/about')
+    await page.evaluate(() => Object.assign(window, { stayed: true }))
+
+    await (await navLink(page, 'Projects')).click()
+    await expect(page).toHaveURL('/projects')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Projects')
+
+    // The name at the left end of the bar is the way home.
+    await page.getByRole('banner').getByRole('link').first().click()
+    await expect(page).toHaveURL('/')
+    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport()
+    expect(await page.evaluate(() => 'stayed' in window)).toBe(true)
+
+    await page.goBack()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Projects')
+  })
+
+  test('is a menu on a phone, which works from the keyboard too', async ({ page, visit }) => {
+    test.skip(!test.info().project.name.endsWith('phone'), 'Wider screens show the links')
+    await visit('/')
+    const nav = page.getByRole('navigation', { name: 'Main' })
+    const menu = nav.getByRole('button', { name: 'Menu' })
+    const links = nav.getByRole('link')
+    await expect(links).toHaveCount(0)
+
+    await menu.focus()
+    await page.keyboard.press('Enter')
+    await expect(links).toHaveText(['About Me', 'Projects', 'Contact'])
+    await page.keyboard.press('Escape')
+    await expect(links).toHaveCount(0)
+    await expect(menu).toBeFocused()
+
+    await menu.tap()
+    await links.first().tap()
+    await expect(page).toHaveURL('/about')
+    // The menu does not stay open over the page it led to.
+    await expect(links).toHaveCount(0)
+  })
+})
+
+test('an address with no page says so and offers a way on', async ({ page }) => {
+  const response = await page.goto('/projects/no-such-project')
+  expect(response!.status()).toBe(404)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page does not exist')
+
+  await page.getByRole('link', { name: 'Browse projects' }).click()
+  await expect(page).toHaveURL('/projects')
+})
+
+test('the home page leads on to the rest of the site', async ({ page, visit }) => {
+  await visit('/')
+  await settleOn(page.getByRole('link', { name: 'More about me' }))
+  await page.getByRole('link', { name: 'More about me' }).click()
+  await expect(page).toHaveURL('/about')
+
+  await page.goBack()
+  await settleOn(page.getByRole('link', { name: 'All projects' }))
+  await page.getByRole('link', { name: 'All projects' }).click()
+  await expect(page).toHaveURL('/projects')
+})
+
+test('the résumé downloads as a file', async ({ page, visit }) => {
+  await visit('/')
+  await settleOn(page.getByRole('link', { name: 'Download résumé' }))
+  const download = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Download résumé' }).click()
+  expect((await download).suggestedFilename()).toMatch(/\.(docx|pdf)$/)
+})

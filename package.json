@@ -13,9 +13,10 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "shots": "playwright test",
+    "screens": "node scripts/screens.mjs",
     "brand": "node scripts/brand.mjs",
     "preview": "wrangler dev"
   },

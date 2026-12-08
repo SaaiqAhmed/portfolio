@@ -1,0 +1,120 @@
+import { readdirSync } from 'node:fs'
+import { test as base, expect, type Locator, type Page } from '@playwright/test'
+
+export { expect }
+
+// Whichever project comes first stands for all of them, so adding, renaming or removing a
+// project never breaks a test.
+export const PROJECT = `/projects/${readdirSync('content/projects')[0]!.replace(/\.mdx$/, '')}`
+
+/** One of every kind of page. The last address has no page, so it shows the 404 page. */
+export const PAGES = ['/', '/about', '/projects', PROJECT, '/styleguide', '/no-such-page']
+
+/** Resolves once the scroller has not moved for a quarter of a second: snapping has finished. */
+function still(element?: Element) {
+  const scroller = element ?? document.scrollingElement!
+  return new Promise<void>((resolve) => {
+    let last = NaN
+    let since = performance.now()
+    const look = () => {
+      const now = scroller.scrollLeft + scroller.scrollTop
+      if (now !== last) [last, since] = [now, performance.now()]
+      if (performance.now() - since > 250) resolve()
+      else requestAnimationFrame(look)
+    }
+    look()
+  })
+}
+
+/** Waits until the page, or a row that scrolls inside it, has come to rest. */
+export const atRest = (target: Page | Locator) =>
+  'goto' in target ? target.evaluate(still, undefined) : target.evaluate(still)
+
+/**
+ * Scrolls to something and waits for the page to settle there. The home page snaps from
+ * section to section, and a click made while it is still moving can land on something else.
+ */
+export async function settleOn(target: Locator) {
+  await target.scrollIntoViewIfNeeded()
+  await atRest(target.page())
+}
+
+/** A link in the bar at the top. On a phone the links are in a menu, which this opens. */
+export async function navLink(page: Page, name: string) {
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  const link = nav.getByRole('link', { name, exact: true })
+  if (!(await link.isVisible())) await nav.getByRole('button', { name: 'Menu' }).click()
+  return link
+}
+
+const EXPECTED = [
+  // An answer the test asked for, such as a 404 page or a failed send.
+  /^Failed to load resource/,
+  // WebKit's report of a page that Next was fetching ahead of time when the test moved on.
+  /127\.0\.0\.1:8787\S* due to access control checks/,
+]
+
+type Fixtures = {
+  /** Opens a page of the site and waits until it answers to clicks. */
+  visit: (path: string) => Promise<void>
+  /**
+   * Scrolls down by a number of screens (up, if negative) and waits for the page to settle.
+   * Where there is a mouse it turns the wheel. Playwright cannot drag a finger across a
+   * touch screen, so there the page is scrolled by script; the browser snaps it all the same.
+   */
+  scroll: (screens: number) => Promise<void>
+  problems: void
+}
+
+export const test = base.extend<Fixtures>({
+  visit: async ({ page }, provide) => {
+    await provide(async (path) => {
+      await page.goto(path)
+      // React marks each element it has taken over. Until then a button does nothing.
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll('header, main button')].every((element) =>
+          Object.keys(element).some((key) => key.startsWith('__react')),
+        ),
+      )
+    })
+  },
+
+  scroll: async ({ page, isMobile }, provide) => {
+    await provide(async (screens) => {
+      const { width, height } = page.viewportSize()!
+      const distance = Math.round(height * screens)
+      if (isMobile) {
+        await page.evaluate((top) => window.scrollBy({ top, behavior: 'instant' }), distance)
+      } else {
+        await page.mouse.move(width / 2, height / 2)
+        await page.mouse.wheel(0, distance)
+      }
+      await atRest(page)
+    })
+  },
+
+  // Every test also fails if the page threw an error, logged one, or broke its own Content
+  // Security Policy along the way.
+  problems: [
+    async ({ page }, provide) => {
+      const problems: string[] = []
+      const note = (problem: string) => {
+        if (!EXPECTED.some((known) => known.test(problem))) problems.push(problem)
+      }
+      page.on('crash', () => note('The page crashed'))
+      page.on('pageerror', (error) => note(`Uncaught: ${error.message}`))
+      page.on('console', (message) => {
+        if (message.type() === 'error') note(`${message.text()} (${message.location().url})`)
+      })
+      await page.addInitScript(() => {
+        if (window.top !== window) return
+        addEventListener('securitypolicyviolation', (event) =>
+          console.error(`Policy broken: ${event.violatedDirective} by ${event.blockedURI}`),
+        )
+      })
+      await provide()
+      expect(problems).toEqual([])
+    },
+    { auto: true },
+  ],
+})
