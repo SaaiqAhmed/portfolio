@@ -104,6 +104,14 @@
       scroll-snap-type: y proximity;
     }
   }
+
+  /* Each section of the deck is a slide: at least a screen tall, and a place to settle. */
+  .deck > section {
+    min-height: 100dvh;
+    overflow: clip;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
 }
 
 @layer components {

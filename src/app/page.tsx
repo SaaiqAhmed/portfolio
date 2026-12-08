@@ -21,7 +21,7 @@ function Slide({ id, children }: { id: string; children: ReactNode }) {
       id={id}
       aria-labelledby={`${id}-title`}
       // The same space above and below keeps the content centred beneath the fixed bar.
-      className="relative isolate grid min-h-dvh snap-start snap-always content-center overflow-clip py-[calc(var(--spacing-nav)+1rem)]"
+      className="relative isolate grid content-center py-[calc(var(--spacing-nav)+1rem)]"
     >
       <div className="grain absolute inset-0 -z-1" aria-hidden="true" />
       <div className="mx-auto w-full max-w-page min-w-0 px-gutter">{children}</div>
