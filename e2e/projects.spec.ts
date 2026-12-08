@@ -115,6 +115,15 @@ test.describe('the project list', () => {
     await expect(tiles(page)).toHaveCount(all)
     await expect(page).not.toHaveURL(/tech=/)
   })
+
+  test('still shows every project if the code behind the filters never loads', async ({ page }) => {
+    // Every script file arrives empty, so the page never learns what its address asked for.
+    await page.route('**/_next/static/**/*.js', (route) =>
+      route.fulfill({ contentType: 'text/javascript', body: '' }),
+    )
+    await page.goto('/projects?tech=python')
+    await expect(tiles(page).first()).toBeVisible({ timeout: 10_000 })
+  })
 })
 
 test.describe('a project page', () => {

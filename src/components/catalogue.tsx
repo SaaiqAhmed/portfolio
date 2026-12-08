@@ -70,10 +70,11 @@ function Shelves({
       {early && (
         // The page is built before anyone's address or saved layout is known, so it arrives as
         // the full grid. Where that is not what this visitor should see, hide it for the moment
-        // it takes the real state to load, so the wrong list never flashes up.
+        // it takes the real state to load, so the wrong list never flashes up. If the rest of
+        // the page's code never arrives, the full list comes back by itself.
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(location.search||localStorage.getItem("${STORED}")==="list")document.currentScript.parentElement.dataset.early=""}catch{}`,
+            __html: `try{if(location.search||localStorage.getItem("${STORED}")==="list"){const e=document.currentScript.parentElement;e.dataset.early="";setTimeout(()=>delete e.dataset.early,4000)}}catch{}`,
           }}
         />
       )}
@@ -131,10 +132,12 @@ function Shelves({
         <ul
           className={styles.tiles}
           data-view={view}
-          // Lets the project page know that its visitor came from here.
+          // Lets the project page know that its visitor came from here. A click that opens the
+          // project in another tab or window leaves this one on the list.
           onClickCapture={(event) => {
             const link = (event.target as Element).closest('a')
-            if (link) leavingList(link.pathname)
+            if (link && !(event.ctrlKey || event.metaKey || event.shiftKey))
+              leavingList(link.pathname)
           }}
         >
           {shown.map((item) => (

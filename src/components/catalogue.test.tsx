@@ -2,7 +2,10 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useSyncExternalStore } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { leavingList } from './back-link'
 import { Catalogue } from './catalogue'
+
+vi.mock('./back-link', () => ({ leavingList: vi.fn() }))
 
 // In a browser, Next re-renders whatever reads the address when `history.replaceState` changes
 // it. These two pieces stand in for that.
@@ -83,6 +86,20 @@ beforeEach(() => {
   })
 })
 afterEach(cleanup)
+
+describe('a project opened from the list', () => {
+  it('is noted for its way back, unless it was opened in another tab', () => {
+    visit()
+    const tile = screen.getByRole('link', { name: 'Forecast' })
+    // Nothing here can follow a link.
+    tile.addEventListener('click', (event) => event.preventDefault())
+
+    fireEvent.click(tile, { ctrlKey: true })
+    expect(leavingList).not.toHaveBeenCalled()
+    fireEvent.click(tile)
+    expect(leavingList).toHaveBeenCalledWith('/projects/forecast')
+  })
+})
 
 describe('the layout of the project list', () => {
   it('starts as a grid of every project', () => {
