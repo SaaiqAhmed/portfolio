@@ -168,11 +168,7 @@
 
     & h2 {
       margin-top: 2.5em;
-      font-size: var(--text-h3);
-      font-stretch: var(--display-stretch);
-      font-weight: var(--display-weight);
-      line-height: var(--text-h3--line-height);
-      letter-spacing: var(--display-tracking);
+      @apply display text-h3;
     }
 
     & h3 {
