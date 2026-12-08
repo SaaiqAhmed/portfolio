@@ -16,20 +16,7 @@ export const metadata: Metadata = {
 // Nodes sit no closer than this share of the rail, however near in time their events are.
 const MIN_GAP = 0.05
 
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-]
+const monthName = new Intl.DateTimeFormat('en-AU', { month: 'long' })
 
 export default async function AboutPage() {
   const timeline = await getTimeline()
@@ -71,7 +58,11 @@ export default async function AboutPage() {
             dateTime={month ? `${year}-${String(month).padStart(2, '0')}` : `${year}`}
             className="grid"
           >
-            {month && <span className="text-small text-mute">{MONTHS[month - 1]}</span>}
+            {month && (
+              <span className="text-small text-mute">
+                {monthName.format(new Date(year, month - 1))}
+              </span>
+            )}
             <span className="display text-h1">{year}</span>
           </time>
           <h2 className="display mt-4 text-h3">{title}</h2>

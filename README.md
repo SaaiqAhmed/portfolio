@@ -55,7 +55,7 @@ the project starts with.
 | `npm run lint`      | ESLint                                                             |
 | `npm run typecheck` | TypeScript                                                         |
 | `npm run format`    | Formats every file with Prettier (`format:check` only reports)     |
-| `npm run screens`   | Screenshots of every page at every size, into `design/screens/`    |
+| `npm run screens`   | Screenshots of every page at every size (run `preview` first)      |
 | `npm run brand`     | Redraws the icons and the share image (see [Pictures](#pictures))  |
 
 ## Edit the content

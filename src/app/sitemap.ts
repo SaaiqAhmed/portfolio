@@ -7,5 +7,7 @@ export const dynamic = 'force-static'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const projects = (await getProjects()).map(({ slug }) => `/projects/${slug}`)
-  return ['', '/about', '/projects', ...projects].map((path) => ({ url: site.url + path }))
+  return ['/', '/about', '/projects', ...projects].map((path) => ({
+    url: new URL(path, site.url).href,
+  }))
 }

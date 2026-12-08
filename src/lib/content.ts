@@ -126,4 +126,3 @@ export const getTimeline = cache(async () => {
 })
 
 export type Project = Awaited<ReturnType<typeof getProjects>>[number]
-export type TimelineEntry = Awaited<ReturnType<typeof getTimeline>>[number]
