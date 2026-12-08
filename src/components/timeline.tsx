@@ -69,7 +69,7 @@ export function Timeline({ nodes, entries }: Props) {
       setList(items.some((item) => item.offsetHeight > room))
 
       // The steps only take up room while the stage is in use.
-      const staged = steps[0]!.offsetHeight > 0
+      const staged = !!steps[0]?.offsetHeight
       const tops = (staged ? steps : items).map((mark) => mark.getBoundingClientRect().top)
       // On the stage, the step at the top of the screen is the current one. In a list it is
       // the event that has passed two fifths of the way down, or the last one at the end.
@@ -114,9 +114,14 @@ export function Timeline({ nodes, entries }: Props) {
 
   // An event that is off the stage can still take keyboard focus. Bring it onto the stage.
   const onFocus = (event: FocusEvent<HTMLOListElement>) => {
-    const index = [...event.currentTarget.children].indexOf(event.target.closest('li')!)
-    const step = root.current!.querySelector(`.${styles.steps}`)!.children[index] as HTMLElement
-    if (index !== current && step.offsetHeight)
+    // Found among the timeline's own entries: an event's text can hold a list of its own.
+    const index = [...event.currentTarget.children].findIndex((entry) =>
+      entry.contains(event.target),
+    )
+    const step = root.current!.querySelector<HTMLElement>(
+      `.${styles.steps} > :nth-child(${index + 1})`,
+    )
+    if (index !== current && step?.offsetHeight)
       window.scrollTo({ top: window.scrollY + step.getBoundingClientRect().top })
   }
 
