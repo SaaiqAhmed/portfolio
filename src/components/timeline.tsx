@@ -53,8 +53,6 @@ export function Timeline({ nodes, entries }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const reached = useRef<SVGRectElement>(null)
   const [current, setCurrent] = useState(0)
-  // An event taller than the screen cannot share the stage, so the page becomes a list.
-  const [list, setList] = useState(false)
   const node = entries[current]?.node ?? -1
 
   useEffect(() => {
@@ -65,8 +63,13 @@ export function Timeline({ nodes, entries }: Props) {
 
     const update = () => {
       pending = 0
+      // An event taller than the screen cannot share the stage, so the page becomes a list.
+      // The stylesheet reads this, and the measurements below then see the layout it chose.
       const room = window.innerHeight - document.querySelector('header')!.offsetHeight - 24
-      setList(items.some((item) => item.offsetHeight > room))
+      root.current!.toggleAttribute(
+        'data-list',
+        items.some((item) => item.offsetHeight > room),
+      )
 
       // The steps only take up room while the stage is in use.
       const staged = !!steps[0]?.offsetHeight
@@ -106,7 +109,7 @@ export function Timeline({ nodes, entries }: Props) {
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
     }
-  }, [entries, list])
+  }, [entries])
 
   useEffect(() => {
     reached.current!.style.transform = `scaleY(${nodes[node]?.at ?? 0})`
@@ -126,7 +129,7 @@ export function Timeline({ nodes, entries }: Props) {
   }
 
   return (
-    <div ref={root} className={styles.timeline} data-list={list || undefined}>
+    <div ref={root} className={styles.timeline}>
       <svg className={styles.rail} aria-hidden="true">
         <rect className={styles.line} x="6" y="4%" width="2" height="92%" />
         <rect ref={reached} className={styles.reached} x="6" y="4%" width="2" height="92%" />

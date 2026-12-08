@@ -19,8 +19,7 @@
   height: calc(100dvh - var(--spacing-nav));
 }
 
-.line,
-.reached {
+.line {
   fill: var(--color-line);
 }
 
