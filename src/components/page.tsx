@@ -14,7 +14,9 @@ export function Page({
   return (
     <ViewTransition enter="page" exit="page" default="none">
       <main className="relative isolate min-h-dvh">
-        <div className="grain absolute inset-0 -z-1" aria-hidden="true" />
+        {/* Held to the screen, like the bar's own grain above it, so the two line up exactly
+            and the page scrolls beneath one still texture. */}
+        <div className="grain fixed inset-x-0 top-0 -z-1 h-lvh" aria-hidden="true" />
         <div className={`mx-auto max-w-page px-gutter ${className}`}>{children}</div>
       </main>
     </ViewTransition>
