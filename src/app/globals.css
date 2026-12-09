@@ -107,9 +107,11 @@
     }
   }
 
-  /* Each section of the deck is a slide: at least a screen tall, and a place to settle. */
+  /* Each section of the deck is a slide: at least a screen tall, and a place to settle. `lvh`
+     does not change as a phone's browser bars slide away, so the slides never change size,
+     and the page never settles again, in the middle of a scroll. */
   .deck > section {
-    min-height: 100dvh;
+    min-height: 100lvh;
     overflow: clip;
     scroll-snap-align: start;
     scroll-snap-stop: always;

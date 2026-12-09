@@ -16,7 +16,7 @@
   position: sticky;
   top: var(--spacing-nav);
   width: 100%;
-  height: calc(100dvh - var(--spacing-nav));
+  height: calc(100svh - var(--spacing-nav));
   /* The current node grows a little past the rail's left edge. */
   overflow: visible;
 }
@@ -113,7 +113,9 @@
 /* Otherwise the events share one place on the screen and take turns in it. The stage stays
    put, and the page scrolls through one empty step per event: the step at the top of the
    screen decides which event shows. Steps are sized in `lvh`, which does not change when a
-   phone's browser bars slide away, so the event on show never changes by itself. */
+   phone's browser bars slide away, so the event on show never changes by itself. The stage
+   and the rail are sized in `svh`, the screen with the bars showing, for the same reason:
+   so they hold still, and are never partly hidden behind the bars. */
 @media (scripting: enabled) and (min-height: 30rem) {
   .timeline:not([data-list]) {
     & .stage {
@@ -122,7 +124,7 @@
       align-self: start;
       align-content: center;
       gap: 0;
-      height: 100dvh;
+      height: 100svh;
       padding-block: var(--spacing-nav) 0;
     }
 
