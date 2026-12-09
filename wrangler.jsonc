@@ -3,9 +3,7 @@
   "name": "portfolio",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
-
-  // PLACEHOLDER: once the domain is on Cloudflare, uncomment this line and put the domain in.
-  // "routes": [{ "pattern": "example.com", "custom_domain": true }],
+  "routes": [{ "pattern": "saaiq.ai", "custom_domain": true }],
 
   // The site is the static export in out/. Cloudflare serves those files without starting the
   // Worker, which only runs first for the contact form's address. An address with no file gets

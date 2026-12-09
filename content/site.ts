@@ -5,7 +5,7 @@ export const site = {
   name: 'Saaiq Ahmed',
 
   // PLACEHOLDER: the public address of the site, once the domain is bought.
-  url: 'https://example.com',
+  url: 'https://saaiq.ai',
 
   // Shown in a row beneath the name on the home page.
   keywords: ['Data Science', 'Machine Learning', 'AI'],
