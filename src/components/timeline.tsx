@@ -153,6 +153,7 @@ export function Timeline({ nodes, entries }: Props) {
     const timeline = root.current!
     const items = [...timeline.querySelectorAll<HTMLElement>(`.${styles.entry}`)]
     const steps = [...timeline.querySelector(`.${styles.steps}`)!.children] as HTMLElement[]
+    const rail = timeline.querySelector(`.${styles.rail}`)!
     const flights = new Map<number, ReturnType<typeof flight>>()
     let pending = 0
     let gone = false
@@ -162,7 +163,9 @@ export function Timeline({ nodes, entries }: Props) {
       pending = 0
       // An event taller than the screen cannot share the stage, so the page becomes a list.
       // The stylesheet reads this, and the measurements below then see the layout it chose.
-      const room = window.innerHeight - document.querySelector('header')!.offsetHeight - 24
+      // The rail is the stage's height below the bar, in the same unit, which a phone's bars
+      // sliding away do not change.
+      const room = rail.getBoundingClientRect().height - 24
       timeline.toggleAttribute(
         'data-list',
         items.some((item) => item.offsetHeight > room),
