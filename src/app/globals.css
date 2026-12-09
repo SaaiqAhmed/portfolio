@@ -239,7 +239,8 @@ html:has(.deck) .bar::after {
 }
 
 /* Moving between pages is a short cross-fade of the page content (the browser's default for a
-   view transition), while the navigation bar holds still above it. */
+   view transition), while the navigation bar holds still above it. A fade is not movement, so
+   visitors who ask for less motion get it too. */
 .bar {
   view-transition-name: bar;
 }
@@ -264,14 +265,6 @@ html:has(.deck) .bar::after {
 /* Without this the page ignores clicks until the fade has finished. */
 ::view-transition {
   pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: 0s !important;
-  }
 }
 
 /* Room to put two things side by side: a wide screen, or a phone turned on its side. */
