@@ -1,6 +1,10 @@
 import type { Page } from '@playwright/test'
 import { atEnd, expect, test, timelineEntries as entries } from './helpers'
 
+// The owner chose full motion for every visitor, so these tests run as a device that asks for
+// less motion would: the site has to move all the same.
+test.use({ reducedMotion: 'reduce' })
+
 const map = (page: Page) => page.locator('[data-map]')
 /** How much of the flight path is drawn, in the map's own units. */
 const drawn = (page: Page) =>
@@ -74,8 +78,9 @@ test.describe('the timeline on the About page', () => {
     expect(lengths).toEqual([...lengths].sort((a, b) => a - b))
     expect(new Set(lengths).size).toBeGreaterThan(3)
     await expect(map(page)).toHaveAttribute('data-arrived')
+    // The line eases after the scroll, so it may still be finishing its last stretch.
     const whole = await drawn(page)
-    expect(whole).toBe(lengths.at(-1))
+    expect(whole).toBeGreaterThanOrEqual(lengths.at(-1)!)
 
     // Scrolling back up plays it in reverse.
     for (let moves = 0; moves < 80 && (await current(page)) > flight; moves++) await scroll(-0.4)

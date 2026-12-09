@@ -60,11 +60,41 @@
   }
 }
 
-/* The destination appears when the flight arrives. */
+/* The destination appears when the flight arrives. The script makes its dot land with a
+   spring (see Timeline); the fade is for the way back. */
 .to {
   transition: opacity var(--duration-base) var(--ease-out);
 }
 
 svg:not([data-arrived]) > .to {
   opacity: 0;
+}
+
+.from circle,
+.to circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.from .ripple,
+.to .ripple {
+  fill: none;
+  stroke: var(--color-band-2);
+  stroke-width: 1.5px;
+  opacity: 0;
+}
+
+.head {
+  fill: var(--color-band-4);
+  pointer-events: none;
+
+  & circle:first-child {
+    fill: var(--color-band-2);
+    opacity: 0.3;
+  }
+}
+
+/* Only while the flight is in the air. */
+svg:not([data-flying]) > .head {
+  display: none;
 }

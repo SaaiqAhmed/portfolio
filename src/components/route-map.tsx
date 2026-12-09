@@ -32,8 +32,8 @@ export function routeBetween(from: Place, to: Place): Route {
  * the timeline then redraws it as the page scrolls (see `drawRoute` in timeline.tsx).
  *
  * The map is two layers. The inner one holds the geography and is the one that zooms; its
- * lines keep one thickness at any zoom. The dots and names sit over it, placed in percentages
- * of the frame, so they keep one size too.
+ * lines keep one thickness at any zoom. The head of the flight, the dots, their rings and the
+ * names sit over it, placed in percentages of the frame, so they keep one size too.
  */
 export function RouteMap({ route, from, to }: { route: Route; from: string; to: string }) {
   const cities = [
@@ -56,12 +56,20 @@ export function RouteMap({ route, from, to }: { route: Route; from: string; to: 
             d={`M${route.from.join(' ')}Q${route.via.join(' ')} ${route.to.join(' ')}`}
           />
         </svg>
+        {/* The head of the flight: a bright point in a soft glow. Shown only in the air. */}
+        <g className={styles.head}>
+          <circle r="11" />
+          <circle r="3.5" />
+        </g>
         {cities.map(({ key, name, x, y }) => (
           <g key={key} className={styles[key]}>
             <circle cx={x} cy={y} r="5" />
             <text x={x} y={y} dy="1.9em">
               {name}
             </text>
+            {/* A ring that spreads from the dot: Perth's while the flight waits to leave,
+                Melbourne's when it lands. */}
+            <circle className={styles.ripple} cx={x} cy={y} r="5" />
           </g>
         ))}
       </svg>

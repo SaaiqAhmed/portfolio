@@ -32,6 +32,14 @@
   transform-origin: 0 4%;
 }
 
+/* A ring the node sends out as its event arrives on the stage (see Timeline). */
+.pulse {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.5px;
+  opacity: 0;
+}
+
 /* A node is an outline until its event is reached. The fill then stays. */
 .ring {
   fill: var(--color-void);
@@ -65,24 +73,22 @@
   opacity: 1;
 }
 
-/* Where motion is welcome the line grows instead of jumping, and the current node swells. */
-@media (prefers-reduced-motion: no-preference) {
-  .reached {
-    transition: transform var(--duration-base) var(--ease-out);
-  }
+/* The line grows instead of jumping, and the current node swells. */
+.reached {
+  transition: transform var(--duration-base) var(--ease-out);
+}
 
-  .ring,
-  .dot {
-    transform-box: fill-box;
-    transform-origin: center;
-    transition:
-      opacity var(--duration-base) var(--ease-out),
-      transform var(--duration-base) var(--ease-spring);
-  }
+.ring,
+.dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-spring);
+}
 
-  .node[data-current] :is(.ring, .dot) {
-    transform: scale(1.25);
-  }
+.node[data-current] :is(.ring, .dot) {
+  transform: scale(1.25);
 }
 
 .stage,
@@ -120,18 +126,39 @@
       padding-block: var(--spacing-nav) 0;
     }
 
+    /* An event goes out of focus as it leaves: it fades, shrinks a little and drifts the way
+       the page is scrolling. A device with a mouse blurs it too. Phones do not, because
+       blurring an area that size can cost them frames. */
     & .entry {
       grid-area: 1 / 1;
       align-self: center;
       opacity: 0;
+      scale: 0.96;
+      translate: 0 2rem;
       pointer-events: none;
-      transition: opacity var(--duration-base) var(--ease-out);
+      transition-property: opacity, scale, translate, filter;
+      transition-duration: var(--duration-base);
+      transition-timing-function: var(--ease-out);
+
+      @media (hover: hover) and (pointer: fine) {
+        filter: blur(6px);
+      }
     }
 
-    /* The event arriving waits a beat, so two texts are never both half visible. */
+    /* An event already passed has left upwards. */
+    & .entry[data-past] {
+      translate: 0 -2rem;
+    }
+
+    /* The event arriving only fades in, a beat later so two texts are never both half
+       visible. Its parts are brought into focus one by one by the script. */
     & .entry[data-current] {
       opacity: 1;
+      scale: 1;
+      translate: 0;
+      filter: none;
       pointer-events: auto;
+      transition-property: opacity;
       transition-delay: var(--duration-quick);
     }
 
@@ -142,52 +169,15 @@
       padding-bottom: 100lvh;
     }
 
-    /* A map is a still picture for a visitor who asks for less motion, so there it takes one
-       step like any event. */
-    & .step,
-    & .flight {
+    & .step {
       height: 85vh;
       height: 85lvh;
-    }
-  }
-}
-
-/* Where motion is welcome, an event also goes out of focus as it leaves and comes into focus
-   as it arrives: it shrinks a little and drifts the way the page is scrolling. A device with
-   a mouse blurs it too. Phones do not, because blurring an area that size can cost them
-   frames. */
-@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 30rem) {
-  .timeline:not([data-list]) {
-    & .entry {
-      scale: 0.96;
-      translate: 0 2rem;
-      transition-property: opacity, scale, translate, filter;
-    }
-
-    /* An event already passed has left upwards. */
-    & .entry[data-past] {
-      translate: 0 -2rem;
-    }
-
-    & .entry[data-current] {
-      scale: 1;
-      translate: 0;
     }
 
     /* The map needs room for its whole flight. */
     & .flight {
       height: 320vh;
       height: 320lvh;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      & .entry {
-        filter: blur(6px);
-      }
-
-      & .entry[data-current] {
-        filter: none;
-      }
     }
   }
 }
