@@ -79,6 +79,46 @@ test.describe('the sections of the home page', () => {
     expect(await place()).toBe(start)
   })
 
+  test('show whatever the keyboard reaches, on a section that has settled', async ({
+    page,
+    visit,
+  }) => {
+    await visit('/')
+    const faults: string[] = []
+    let reached = 0
+    // Browsers differ in what Tab stops at (Safari passes over links), so this follows the
+    // focus for long enough to go through every section, whatever the stops are.
+    for (let press = 0; press < 20; press++) {
+      await page.keyboard.press('Tab')
+      await atRest(page)
+      await atRest(track(page))
+      const fault = await page.evaluate(() => {
+        const control = document.activeElement!
+        const section = control.closest('main > section')
+        if (!section) return null
+        let opacity = 1
+        for (let node: Element | null = control; node; node = node.parentElement)
+          opacity *= Number(getComputedStyle(node).opacity)
+        const box = control.getBoundingClientRect()
+        const { top, bottom } = section.getBoundingClientRect()
+        const name = control.getAttribute('aria-label') || control.textContent || control.id
+        if (top > 1 || bottom < innerHeight - 1) return `${name}: the page is between two sections`
+        if (opacity < 0.99) return `${name}: faded`
+        const out =
+          box.top < -1 ||
+          box.left < -1 ||
+          box.bottom > innerHeight + 1 ||
+          box.right > innerWidth + 1
+        return out ? `${name}: off screen` : ''
+      })
+      if (fault === null) continue
+      reached++
+      if (fault) faults.push(fault)
+    }
+    expect(faults).toEqual([])
+    expect(reached).toBeGreaterThan(5)
+  })
+
   /** Brings every heading and control on the page into view in turn, and tries to use it. */
   async function reachEverything(page: Page) {
     const main = page.locator('main')

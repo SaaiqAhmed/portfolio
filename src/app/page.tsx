@@ -4,6 +4,7 @@ import { siGithub } from 'simple-icons'
 import { site } from '@content/site'
 import { Button } from '@/components/button'
 import { ContactForm } from '@/components/contact-form'
+import { Deck } from '@/components/deck'
 import { FlipGroup } from '@/components/flip-card'
 import { Icon, linkedinPath } from '@/components/icons'
 import { Picture } from '@/components/picture'
@@ -38,7 +39,7 @@ export default async function HomePage() {
 
   return (
     <ViewTransition enter="page" exit="page" default="none">
-      <main className="deck">
+      <Deck>
         <TitleSlide />
 
         <Slide id="about">
@@ -120,7 +121,7 @@ export default async function HomePage() {
             <ContactForm siteKey={site.turnstileSiteKey} />
           </div>
         </Slide>
-      </main>
+      </Deck>
     </ViewTransition>
   )
 }

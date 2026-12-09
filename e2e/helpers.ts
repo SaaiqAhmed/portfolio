@@ -31,10 +31,16 @@ export const atRest = (target: Page | Locator) =>
   'goto' in target ? target.evaluate(still, undefined) : target.evaluate(still)
 
 /**
- * Scrolls to something and waits for the page to settle there. The home page snaps from
- * section to section, and a click made while it is still moving can land on something else.
+ * Goes to the section of the home page that holds something, and waits for the page to settle
+ * there: a click made while it is still moving can land on something else. The page goes to
+ * the top of the section first, which is where a visitor's own scrolling leaves it. Asked only
+ * to show the thing itself, Firefox leaves the page between two sections.
  */
 export async function settleOn(target: Locator) {
+  await target.evaluate((element) =>
+    element.closest('main > section')!.scrollIntoView({ behavior: 'instant' }),
+  )
+  // A section taller than the screen may still have to scroll inside itself.
   await target.scrollIntoViewIfNeeded()
   await atRest(target.page())
 }
