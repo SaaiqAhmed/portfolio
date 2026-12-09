@@ -87,7 +87,8 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
       const read = position()
       const now = Math.round(read)
       // A mouse or a trackpad can leave the wheel between two cards. It glides onto the nearer.
-      if (Math.abs(read - now) > 0.004 && !finger.matches) return go(now, 0.45)
+      // (A pixel, as `go` counts it: the two must agree, or each would hand back to the other.)
+      if (Math.abs(leftFor(now) - track.scrollLeft) >= 1 && !finger.matches) return go(now, 0.45)
       resting = middle + ((((now - middle) % count) + count) % count)
       if (resting === now) return
       track.scrollTo({ left: leftFor(resting), behavior: 'instant' })
