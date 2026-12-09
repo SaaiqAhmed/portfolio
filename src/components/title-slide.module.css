@@ -24,6 +24,12 @@
   translate: -50% -50%;
 }
 
+.glow {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
 .text {
   position: relative;
   text-align: center;
@@ -51,7 +57,7 @@
 
 /* One orchestrated moment on load: the corona ignites, then the name settles in. */
 @media (prefers-reduced-motion: no-preference) {
-  .art {
+  .glow {
     animation: ignite var(--duration-reveal) var(--ease-out) both;
   }
 

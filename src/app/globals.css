@@ -217,6 +217,101 @@
   }
 }
 
+/* Leaving a slide of the home page and arriving at the next. The browser's own scrolling and
+   snapping do the moving; how far the page is between two slides only decides how they look.
+   In the first part of the way a slide's content (`pin`) holds still and dissolves, the
+   gradient art behind it (`halo`) swells, and the grain grows stronger. In the last part the
+   next slide's content fades in as it glides the final stretch. A slide's `exit` and `entry`
+   ranges each span one screen of scrolling, also when the slide is taller than the screen.
+   None of it applies where the page may come to rest between two slides.
+
+   What holds still does so with a transform that cancels the scroll. Never put `pin` on an
+   ancestor of the art: that would lift the art above the grain that belongs over it. */
+@supports (animation-timeline: view()) {
+  @media (min-height: 30rem) {
+    .deck {
+      --hold: 40vh;
+      --glide: -18vh;
+
+      /* Asked for less motion, the slides only fade. */
+      @media (prefers-reduced-motion: reduce) {
+        --hold: 0px;
+        --glide: 0px;
+      }
+    }
+
+    .deck > section {
+      view-timeline: --slide block;
+      /* What holds still reaches past its own slide while it does. */
+      overflow: clip visible;
+    }
+
+    .deck :is(.pin, .halo) {
+      animation-name: slide-leave, slide-arrive;
+      animation-fill-mode: forwards, backwards;
+      animation-timing-function: linear;
+      /* Firefox ignores a scroll-driven animation that has no duration. */
+      animation-duration: 1ms;
+      animation-timeline: --slide;
+      animation-range: exit, entry;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .deck .halo {
+        animation-name: slide-leave, slide-arrive, swell;
+        animation-fill-mode: forwards, backwards, forwards;
+        animation-range:
+          exit,
+          entry,
+          exit 0% exit 45%;
+      }
+
+      /* Both slides on screen flare by the same amount, so no edge shows between them. */
+      .deck > section > .grain::after {
+        animation-name: flare, flare;
+        animation-timing-function: linear;
+        animation-duration: 1ms;
+        animation-timeline: --slide;
+        animation-range: exit, entry;
+      }
+    }
+  }
+}
+
+@keyframes slide-leave {
+  40% {
+    opacity: 0;
+    transform: translateY(var(--hold));
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes slide-arrive {
+  from {
+    opacity: 0;
+  }
+
+  55% {
+    opacity: 0;
+    transform: translateY(var(--glide));
+  }
+}
+
+@keyframes swell {
+  to {
+    scale: 1.3;
+  }
+}
+
+@keyframes flare {
+  50% {
+    opacity: calc(var(--grain-opacity) * 1.8);
+  }
+}
+
 /* The navigation bar has no panel. On a page that scrolls beneath it, a strip of the page's
    own black and grain covers whatever passes under the links and fades to nothing at its
    lower edge, so content dissolves into the texture instead of meeting a border. The home

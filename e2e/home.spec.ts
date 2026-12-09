@@ -19,6 +19,47 @@ test.describe('the sections of the home page', () => {
     }
   })
 
+  test('each dissolve where they stand as the page moves on, and return if it comes back', async ({
+    page,
+    visit,
+  }) => {
+    await visit('/')
+    const tied = await page.evaluate(() => CSS.supports('animation-timeline: view()'))
+    test.skip(!tied, 'This browser cannot tie an animation to scrolling, so sections only scroll')
+    const title = page.getByRole('heading', { level: 1 })
+    const next = page.locator('main > section').nth(1).getByRole('heading')
+    /** How much of something shows, counting everything it sits inside. */
+    const showing = (part: Locator) =>
+      part.evaluate((element) => {
+        let opacity = 1
+        for (let node: Element | null = element; node; node = node.parentElement)
+          opacity *= Number(getComputedStyle(node).opacity)
+        return opacity
+      })
+    const place = async () => Math.round((await title.boundingBox())!.y)
+    /** Stops the page part of the way down. Snapping is off, or it could not rest there. */
+    const stopAt = (screens: number) =>
+      page.evaluate((part) => {
+        document.documentElement.style.setProperty('scroll-snap-type', 'none', 'important')
+        window.scrollTo({ top: window.innerHeight * part, behavior: 'instant' })
+      }, screens)
+    await expect.poll(() => showing(title)).toBe(1)
+    const start = await place()
+
+    // A third of the way to the next section, the title has all but gone and has not moved.
+    await stopAt(0.3)
+    await expect.poll(() => showing(title)).toBeLessThan(0.5)
+    expect(Math.abs((await place()) - start)).toBeLessThanOrEqual(2)
+    // The next section stays unseen until the page is most of the way there.
+    expect(await showing(next)).toBe(0)
+
+    await stopAt(1)
+    await expect.poll(() => showing(next)).toBe(1)
+    await stopAt(0)
+    await expect.poll(() => showing(title)).toBe(1)
+    expect(await place()).toBe(start)
+  })
+
   /** Brings every heading and control on the page into view in turn, and tries to use it. */
   async function reachEverything(page: Page) {
     const main = page.locator('main')

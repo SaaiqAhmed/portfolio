@@ -12,6 +12,35 @@ const unmoved = async (part: Locator) => {
 }
 
 test.describe('with reduced motion', () => {
+  test('the home sections fade as the page moves on, and nothing else', async ({ page, visit }) => {
+    await visit('/')
+    const tied = await page.evaluate(() => CSS.supports('animation-timeline: view()'))
+    test.skip(!tied, 'This browser cannot tie an animation to scrolling, so sections only scroll')
+    const title = page.getByRole('heading', { level: 1 })
+    // The wrapper that fades holds the title, and the picture that fades sits behind it.
+    const faded = (part: Locator) =>
+      part.evaluate((element) => {
+        let opacity = 1
+        for (let node: Element | null = element; node; node = node.parentElement)
+          opacity *= Number(getComputedStyle(node).opacity)
+        return opacity
+      })
+    const place = async () => Math.round((await title.boundingBox())!.y)
+    const start = await place()
+
+    // A third of the way to the next section. Snapping is off so that the page can stop there.
+    const moved = await page.evaluate(() => {
+      document.documentElement.style.setProperty('scroll-snap-type', 'none', 'important')
+      window.scrollTo({ top: window.innerHeight * 0.3, behavior: 'instant' })
+      return Math.round(window.scrollY)
+    })
+    await expect.poll(() => faded(title)).toBeLessThan(0.5)
+    // The title has gone up with the page instead of holding still, and its ring has not grown.
+    expect(Math.abs((await place()) - (start - moved))).toBeLessThanOrEqual(2)
+    for (const part of await page.locator('main > section').first().locator('.pin, .halo').all())
+      await expect(part).toHaveCSS('scale', 'none')
+  })
+
   test('the timeline shows one event at a time and only fades between them', async ({
     page,
     visit,

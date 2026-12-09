@@ -48,15 +48,16 @@ export default async function HomePage() {
                 it room under the bar, and the photo sits right of centre to balance it. The
                 largest size keeps the glow off the text once the page stops growing. */}
             <div className="relative left-[calc(var(--body)*0.11)] mx-auto mt-[calc(var(--body)*0.24)] mb-[calc(var(--body)*0.09)] size-(--body) [--body:min(60vw,30vh)] beside:[--body:min(29vw,46vh,32rem)]">
-              <Corona className="absolute top-1/2 left-1/2 -z-2 size-[200%] max-w-none -translate-1/2" />
+              {/* `halo` and `pin` mark what the page animates between slides (see globals.css). */}
+              <Corona className="halo absolute top-1/2 left-1/2 -z-2 size-[200%] max-w-none -translate-1/2" />
               <Picture
                 image={site.photo}
                 // One size that covers both layouts, so the photo is not fetched too small.
                 sizes="min(60vw, 46vh, 32rem)"
-                className="size-full"
+                className="pin size-full"
               />
             </div>
-            <div>
+            <div className="pin">
               <h2 id="about-title" className="display text-h2">
                 About me
               </h2>
@@ -73,7 +74,7 @@ export default async function HomePage() {
         </Slide>
 
         <Slide id="projects">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="pin flex flex-wrap items-end justify-between gap-4">
             <h2 id="projects-title" className="display text-h2">
               Projects
             </h2>
@@ -81,7 +82,7 @@ export default async function HomePage() {
               All projects
             </Button>
           </div>
-          <div className="mt-8">
+          <div className="pin mt-8">
             <FlipGroup>
               <Scroller label="Featured projects">
                 {featured.map((project) => (
@@ -95,7 +96,7 @@ export default async function HomePage() {
         </Slide>
 
         <Slide id="contact">
-          <div className="grid gap-x-10 gap-y-10 beside:grid-cols-2 lg:gap-x-20">
+          <div className="pin grid gap-x-10 gap-y-10 beside:grid-cols-2 lg:gap-x-20">
             <div>
               <h2 id="contact-title" className="display text-h2">
                 Get in touch

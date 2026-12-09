@@ -32,9 +32,13 @@ export function TitleSlide() {
   return (
     <section className={styles.slide} aria-labelledby="title">
       <div className={`${styles.backdrop} grain`} aria-hidden="true">
-        <Corona className={styles.art} priority />
+        {/* `halo` and `pin` are what the page animates between slides (see globals.css). The
+            art's own arrival on load is on the picture inside, so the two never compete. */}
+        <div className={`${styles.art} halo`}>
+          <Corona className={styles.glow} priority />
+        </div>
       </div>
-      <div className={styles.text}>
+      <div className={`${styles.text} pin`}>
         <h1 id="title" className={`${styles.name} display`}>
           {site.name.split(' ').map((word) => (
             <span key={word}>{word} </span>
