@@ -69,7 +69,6 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
           { opacity: 0, y: () => -rise(), duration: 0.35, stagger: 0.05, ease: 'power2.in' },
           1,
         )
-        .set({}, {}, 2)
       if (halo)
         timeline
           .fromTo(
@@ -81,11 +80,12 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
           .to(halo, { opacity: 0, scale: 1.3, duration: 0.6, ease: 'power1.in' }, 1)
       // The grain grows stronger towards the middle of the move, on both slides alike.
       if (grain)
-        timeline
-          .fromTo(grain, { '--flare': 1 }, { '--flare': 1.8, duration: 0.5, ease: 'sine.inOut' }, 0)
-          .to(grain, { '--flare': 1, duration: 0.5, ease: 'sine.inOut' }, 0.5)
-          .to(grain, { '--flare': 1.8, duration: 0.5, ease: 'sine.inOut' }, 1)
-          .to(grain, { '--flare': 1, duration: 0.5, ease: 'sine.inOut' }, 1.5)
+        timeline.fromTo(
+          grain,
+          { '--flare': 1 },
+          { '--flare': 1.8, duration: 0.5, ease: 'sine.inOut', repeat: 3, yoyo: true },
+          0,
+        )
       timelines.push(timeline)
     }
   })

@@ -70,7 +70,6 @@ svg:not([data-arrived]) > .to {
   opacity: 0;
 }
 
-.from circle,
 .to circle {
   transform-box: fill-box;
   transform-origin: center;

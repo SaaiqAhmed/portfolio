@@ -50,9 +50,9 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
     let drag: { id: number; from: number; x: number; t: number; v: number; moved: boolean } | null =
       null
     // The glide in progress, and the resting place it is headed for.
-    let glide: { to: number; stop: () => void } | null = null
+    let glide: { to: number; tween: GSAPTween } | null = null
     // Where the wheel stood when a card was last pressed. A turned card turns back once the
-    // wheel has moved half a card from there.
+    // wheel has moved half a card from there, counted round the wheel.
     let pressed: number | null = null
     let gsap: (typeof import('gsap'))['gsap'] | undefined
     import('gsap').then((module) => (gsap = module.gsap))
@@ -60,6 +60,8 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
     /** Which resting place is at the centre. Between two of them it is a fraction. */
     const position = () => (track.scrollLeft + track.clientWidth / 2) / step - 0.5
     const leftFor = (place: number) => (place + 0.5) * step - track.clientWidth / 2
+    /** Whether the wheel is more than a pixel from a resting place. */
+    const off = (place: number) => Math.abs(leftFor(place) - track.scrollLeft) >= 1
 
     const draw = () => {
       frame = 0
@@ -67,7 +69,7 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
       // Within that hair the card is square on, which keeps its text sharp.
       const read = position()
       const at = Math.abs(read - Math.round(read)) < 0.004 ? Math.round(read) : read
-      if (pressed !== null && Math.abs(read - pressed) > 0.5) {
+      if (pressed !== null && Math.abs(offsetOf(0, read - pressed, count)) > 0.5) {
         pressed = null
         setFlipped?.(null)
       }
@@ -87,16 +89,13 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
       const read = position()
       const now = Math.round(read)
       // A mouse or a trackpad can leave the wheel between two cards. It glides onto the nearer.
-      // (A pixel, as `go` counts it: the two must agree, or each would hand back to the other.)
-      if (Math.abs(leftFor(now) - track.scrollLeft) >= 1 && !finger.matches) return go(now, 0.45)
+      if (off(now) && !finger.matches) return go(now, 0.45)
       resting = middle + ((((now - middle) % count) + count) % count)
-      if (resting === now) return
-      track.scrollTo({ left: leftFor(resting), behavior: 'instant' })
-      if (pressed !== null) pressed += resting - now
+      if (resting !== now) track.scrollTo({ left: leftFor(resting), behavior: 'instant' })
     }
 
     const stop = () => {
-      glide?.stop()
+      glide?.tween.kill()
       glide = null
       wheel.removeAttribute('data-gliding')
     }
@@ -104,8 +103,8 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
     /** Glides to a resting place, slowing as it arrives. */
     const go = (place: number, duration = 0.6, ease = 'power3.out'): void => {
       stop()
+      if (!off(place)) return settle()
       const left = leftFor(place)
-      if (Math.abs(left - track.scrollLeft) < 1) return settle()
       // GSAP arrives a moment after the page. Until then the browser glides.
       if (!gsap) return track.scrollTo({ left, behavior: 'smooth' })
       wheel.toggleAttribute('data-gliding', true)
@@ -114,12 +113,11 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
         duration,
         ease,
         onComplete: () => {
-          glide = null
-          wheel.removeAttribute('data-gliding')
+          stop()
           settle()
         },
       })
-      glide = { to: place, stop: () => tween.kill() }
+      glide = { to: place, tween }
     }
     turn.current = (by) => go((glide?.to ?? Math.round(position())) + by, 0.65, 'power3.inOut')
 
@@ -142,7 +140,6 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
     // A card turns over where it stands; the wheel does not move.
     const onClick = () => (pressed = position())
     // Taking hold of the wheel, or scrolling it sideways, stops a glide where it is.
-    const onTake = () => stop()
     const onWheel = (event: WheelEvent) => {
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) stop()
     }
@@ -228,13 +225,13 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
     stage.addEventListener('focusin', onFocus)
     stage.addEventListener('click', onClick)
     track.addEventListener('wheel', onWheel, { passive: true })
-    track.addEventListener('touchstart', onTake, { passive: true })
+    track.addEventListener('touchstart', stop, { passive: true })
     return () => {
       stop()
       cancelAnimationFrame(frame)
       clearTimeout(idle)
       track.removeEventListener('wheel', onWheel)
-      track.removeEventListener('touchstart', onTake)
+      track.removeEventListener('touchstart', stop)
       resized.disconnect()
       track.removeEventListener('scroll', onScroll)
       track.removeEventListener('scrollend', settle)

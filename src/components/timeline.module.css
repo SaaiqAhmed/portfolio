@@ -30,6 +30,7 @@
   fill: var(--color-ink);
   transform: scaleY(0);
   transform-origin: 0 4%;
+  transition: transform var(--duration-base) var(--ease-out);
 }
 
 /* A ring the node sends out as its event arrives on the stage (see Timeline). */
@@ -65,6 +66,9 @@
 .dot,
 .year {
   opacity: 0;
+}
+
+.year {
   transition: opacity var(--duration-base) var(--ease-out);
 }
 
@@ -73,11 +77,7 @@
   opacity: 1;
 }
 
-/* The line grows instead of jumping, and the current node swells. */
-.reached {
-  transition: transform var(--duration-base) var(--ease-out);
-}
-
+/* The current node swells. */
 .ring,
 .dot {
   transform-box: fill-box;

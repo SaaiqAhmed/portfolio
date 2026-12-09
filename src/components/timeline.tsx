@@ -67,6 +67,10 @@ function flight(anime: Anime, map: SVGSVGElement, route: Route) {
   let arrived = map.hasAttribute('data-arrived')
   // Showing the finished picture, which the flight must not draw over.
   let whole = false
+  // Where the flight was last sent, and whether the map was on stage: a scroll elsewhere on
+  // the page sends the same again, which need not restart anything.
+  let sent = NaN
+  let staged = false
   const ring = from!.lastElementChild as SVGElement
   const waiting = animate(ring, {
     r: [5, 22],
@@ -114,7 +118,10 @@ function flight(anime: Anime, map: SVGSVGElement, route: Route) {
         }
         return
       }
+      if (!whole && !now && p === sent && current === staged) return
       whole = false
+      sent = p
+      staged = current
       if (current && p < 0.01) waiting.play()
       else stopWaiting()
       follow.p!(p, now ? 0 : 600)
@@ -234,7 +241,6 @@ export function Timeline({ nodes, entries }: Props) {
     import('gsap').then(({ gsap }) => {
       if (gone) return
       const blur = matchMedia('(hover: hover) and (pointer: fine)').matches ? 'blur(8px)' : 'none'
-      const count = { year: from ?? to ?? 0 }
       const staging = gsap.timeline({ defaults: { ease: 'power3.out' } })
       staging.fromTo(
         parts,
@@ -242,18 +248,24 @@ export function Timeline({ nodes, entries }: Props) {
         { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.7, stagger: 0.08, clearProps: 'all' },
         0.12,
       )
-      if (year && from && to && from !== to)
+      if (year && from && to && from !== to) {
+        const count = { year: from }
+        // The text node itself, so that React keeps the one it made.
+        const text = year.firstChild!
         staging.to(
           count,
           {
             year: to,
             duration: 0.8,
             ease: 'power2.out',
-            // The text node itself, so that React keeps the one it made.
-            onUpdate: () => void (year.firstChild!.nodeValue = String(Math.round(count.year))),
+            onUpdate: () => {
+              const shown = String(Math.round(count.year))
+              if (text.nodeValue !== shown) text.nodeValue = shown
+            },
           },
           0.12,
         )
+      }
       if (pulse && entries[before]!.node !== entries[current]!.node)
         staging.fromTo(
           pulse,

@@ -119,7 +119,7 @@ export const centredCard = (page: Page) =>
   })
 
 /** One of the site's colours, written the way the browser reports a colour it has drawn. */
-export const colour = (page: Page, name: 'void' | 'ink' | 'accent' | 'line') =>
+export const colour = (page: Page, name: 'void' | 'ink' | 'accent') =>
   page.evaluate((token) => {
     const probe = document.body.appendChild(document.createElement('i'))
     probe.style.color = `var(--color-${token})`

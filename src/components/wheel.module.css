@@ -132,19 +132,12 @@
 }
 
 /* While the mouse drags it, or the script glides it, the row goes exactly where it is taken. */
-.wheel[data-gliding] .track {
+.wheel:is([data-gliding], [data-dragging]) .track {
   scroll-snap-type: none;
 }
 
-.wheel[data-dragging] {
-  & .track {
-    scroll-snap-type: none;
-  }
-
-  & .track,
-  & button {
-    cursor: grabbing;
-  }
+.wheel[data-dragging] :is(.track, button) {
+  cursor: grabbing;
 }
 
 /* The wheel proper: cards 24 degrees apart on a wheel just wide enough that neighbours clear
