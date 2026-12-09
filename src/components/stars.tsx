@@ -34,7 +34,7 @@ const SHINING = 12
  */
 export function Stars() {
   return (
-    <div className={styles.sky} aria-hidden="true" data-sky>
+    <div className={styles.sky} aria-hidden="true">
       <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
         {faint.map(({ x, y, r, opacity, tint }, index) => (
           <circle key={index} cx={x} cy={y} r={r} opacity={opacity} className={tint} />

@@ -31,7 +31,6 @@ function rest(slide: Element) {
  */
 function transitions(gsap: Gsap, deck: HTMLElement) {
   const slides = [...deck.children] as HTMLElement[]
-  const sky = document.querySelector<HTMLElement>('[data-sky]')
   const rise = () => innerHeight * RISE
   let tops: number[] = []
   let frame = 0
@@ -46,9 +45,6 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
       const left = moved[index]?.p ?? 0
       timelines[index]!.time(arrived + left)
     })
-    // The stars drift up a little with each slide.
-    const travelled = moved.reduce((sum, { p }) => sum + p, 0)
-    if (sky) sky.style.translate = `0 ${(-3 * travelled).toFixed(3)}vh`
   }
 
   const context = gsap.context(() => {
@@ -156,7 +152,6 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
       resized.disconnect()
       follow.forEach((set) => set.tween.kill())
       context.revert()
-      sky?.style.removeProperty('translate')
     },
     now,
   }

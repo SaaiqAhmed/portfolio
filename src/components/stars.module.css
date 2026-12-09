@@ -1,18 +1,32 @@
-/* The sky stays put while pages scroll over it. It is a little taller than the screen so that
-   the home page can let it drift up as the slides change (see Deck). `lvh` keeps it still
-   when a phone's browser bars slide away. */
+/* The sky stays behind while pages scroll over it, drifting up a little as they go down: 3% of
+   a screen for each screen scrolled, for ten screens, which is longer than any page. The
+   drift is tied to the scroll position, so the browser runs it off the main thread; one that
+   cannot simply shows a still sky. `lvh` keeps it still when a phone's browser bars slide
+   away. */
 .sky {
   position: fixed;
   inset: 0 0 auto;
   z-index: -1;
-  height: 112lvh;
+  height: 130lvh;
   overflow: hidden;
   pointer-events: none;
+
+  @supports (animation-timeline: scroll()) {
+    animation: drift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 1000lvh;
+  }
 
   & svg {
     width: 100%;
     height: 100%;
     fill: var(--color-ink);
+  }
+}
+
+@keyframes drift {
+  to {
+    translate: 0 -30lvh;
   }
 }
 
