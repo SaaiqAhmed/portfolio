@@ -26,8 +26,9 @@ To try it on a phone, connect the phone to the same Wi-Fi and open the **Network
 `npm run dev` prints (it looks like `http://192.168.1.20:3000`). Next.js refuses its scripts to any
 address but `localhost` unless `next.config.ts` lists it under `allowedDevOrigins`, and without
 them nothing that needs a script works: the timeline stays on its first event, cards do not turn
-and filters do nothing. The private network ranges are listed there already. If the phone still
-gets a page that does not respond, look in the terminal for "Blocked cross-origin request".
+and filters do nothing. It lists this computer's own private addresses, read when the server
+starts, so restart the server after joining a different network. If the phone still gets a page
+that does not respond, look in the terminal for "Blocked cross-origin request".
 
 `npm run dev` has no contact-form Worker behind it. To see the site exactly as Cloudflare will
 serve it, files and Worker together, build it and preview it:
