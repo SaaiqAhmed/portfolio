@@ -178,8 +178,8 @@
 
     /* The map needs room for its whole flight. */
     & .flight {
-      height: 320vh;
-      height: 320lvh;
+      height: 380vh;
+      height: 380lvh;
     }
   }
 }

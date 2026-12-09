@@ -16,9 +16,10 @@ type Props = {
 
 type Anime = typeof import('animejs')
 
-// The flight waits for a moment at each end of the map's stretch of scrolling, so that the
-// opening view and the arrival are each seen before the page moves on.
-const HOLD = 0.08
+// The flight waits for a moment before it leaves Perth, and for longer once it reaches
+// Melbourne, as shares of the map's stretch of scrolling: a quick scroll still sees it land.
+const WAIT = 0.06
+const LAND = 0.22
 
 const railY = (at: number) => `${4 + at * 92}%`
 
@@ -185,7 +186,9 @@ export function Timeline({ nodes, entries }: Props) {
 
       flights.forEach((flying, index) => {
         const through = -tops[index]! / steps[index]!.offsetHeight
-        const p = staged ? Math.min(1, Math.max(0, (through - HOLD) / (1 - 2 * HOLD))) : undefined
+        const p = staged
+          ? Math.min(1, Math.max(0, (through - WAIT) / (1 - WAIT - LAND)))
+          : undefined
         flying.go(p, index === now, first)
       })
       first = false
