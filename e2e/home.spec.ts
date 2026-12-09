@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import {
+  arrived,
   atRest,
   centredCard,
   colour,
@@ -9,6 +10,10 @@ import {
   settleOn,
   test,
 } from './helpers'
+
+// The owner chose full motion for every visitor, so these tests run as a device that asks for
+// less motion would: the site has to move all the same.
+test.use({ reducedMotion: 'reduce' })
 
 const top = (section: Locator) =>
   section.evaluate((element) => Math.round(element.getBoundingClientRect().top))
@@ -132,6 +137,7 @@ test.describe('the sections of the home page', () => {
       // A trial click fails if anything covers the item, such as the bar or a section's edge.
       await item.click({ trial: true })
       await atRest(page)
+      await arrived(item)
       // Once the page has settled, the whole item is on screen from top to bottom. (The row of
       // cards has its own tests for what lies off to the side.)
       const { y, height } = (await item.boundingBox())!
@@ -281,23 +287,36 @@ test.describe('a project card', () => {
     await link(first).focus()
     await expect(link(first)).toBeFocused()
 
-    // A card off to the side comes to the centre as it turns over.
+    // A card off to the side turns over where it stands: the wheel stays where it was.
+    await toggle(second).scrollIntoViewIfNeeded()
+    await atRest(track(page))
+    const centred = await centredCard(page)
     await toggle(second).click()
     await expect(toggle(second)).toHaveAttribute('aria-expanded', 'true')
     await expect(toggle(first)).toHaveAttribute('aria-expanded', 'false')
-    await expect.poll(() => centredCard(page)).toBe(1)
+    await atRest(track(page))
+    expect(await centredCard(page)).toBe(centred)
 
     await page.keyboard.press('Escape')
     await expect(toggle(second)).toHaveAttribute('aria-expanded', 'false')
   })
 
-  test('keeps its size and its place as it turns', async ({ page }) => {
+  test('keeps its place as it turns, coming only a little forward', async ({ page }) => {
     const [first, second] = [cards(page).nth(0), cards(page).nth(1)]
-    const before = [await first.boundingBox(), await second.boundingBox()]
+    const middle = async (card: Locator) => {
+      const { x, y, width, height } = (await card.boundingBox())!
+      return { x: Math.round(x + width / 2), y: Math.round(y + height / 2), width }
+    }
+    const before = [await middle(first), await second.boundingBox()]
 
     await toggle(first).click()
     await expect(toggle(first)).toHaveAttribute('aria-expanded', 'true')
-    expect([await first.boundingBox(), await second.boundingBox()]).toEqual(before)
+    await finished(first)
+    const after = await middle(first)
+    expect(Math.abs(after.x - before[0]!.x)).toBeLessThanOrEqual(2)
+    expect(Math.abs(after.y - before[0]!.y)).toBeLessThanOrEqual(2)
+    expect(after.width / before[0]!.width).toBeLessThan(1.15)
+    expect(await second.boundingBox()).toEqual(before[1])
   })
 
   test('opens its project from the back', async ({ page }) => {

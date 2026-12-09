@@ -43,7 +43,12 @@ export async function settleOn(target: Locator) {
   // A section taller than the screen may still have to scroll inside itself.
   await target.scrollIntoViewIfNeeded()
   await atRest(target.page())
+  await arrived(target)
 }
+
+/** Waits until the content of the home page's section that holds something has risen into
+ * place, which it does after the page settles there (see deck.tsx). */
+export const arrived = (target: Locator) => target.evaluate(unmoving, 'main > section')
 
 /** A link in the bar at the top. On a phone the links are in a menu, which this opens. */
 export async function navLink(page: Page, name: string) {
@@ -57,18 +62,43 @@ export async function navLink(page: Page, name: string) {
 }
 
 /**
- * Waits until nothing inside something is still moving or fading, such as a card that is
- * turning over. Asked to press something that moves, Playwright scrolls it about between
- * tries, and any sideways scroll of the wheel turns the wheel.
+ * Resolves once a script has stopped animating something (or what it sits inside, given a
+ * selector): such motion shows only as inline styles that change from frame to frame, so
+ * this waits for ten frames in a row without a change.
  */
-export const finished = (target: Locator) =>
-  target.evaluate((element) =>
+function unmoving(element: Element, within?: string) {
+  const root = within ? element.closest(within)! : element
+  const look = () =>
+    [root, ...root.querySelectorAll('[style]')].map((node) => node.getAttribute('style')).join()
+  return new Promise<void>((resolve) => {
+    let [last, same] = [look(), 0]
+    const tick = () => {
+      const now = look()
+      same = now === last ? same + 1 : 0
+      last = now
+      if (same >= 10) resolve()
+      else requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
+}
+
+/**
+ * Waits until nothing inside something is still moving or fading, such as a card that is
+ * turning over: its CSS transitions, and the scripts that move it. Asked to press something
+ * that moves, Playwright scrolls it about between tries, and any sideways scroll of the wheel
+ * turns the wheel.
+ */
+export const finished = async (target: Locator) => {
+  await target.evaluate((element) =>
     Promise.all(
       element
         .getAnimations({ subtree: true })
         .map((animation) => animation.finished.catch(() => {})),
     ),
   )
+  await target.evaluate(unmoving)
+}
 
 /** The timeline's entries on the About page: its events and its map. */
 export const timelineEntries = (page: Page) => page.locator('main ol > li')

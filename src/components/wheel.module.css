@@ -9,6 +9,15 @@
   initial-value: 0;
 }
 
+/* How far a card has turned to face the visitor, from 0 to 1. A card turned over does, wherever
+   on the wheel it stands, so its back reads as well as the centre card's. Registered so that
+   it can be transitioned. */
+@property --face {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 .wheel {
   /* One card, and the distance from one card to the next. Keep the card's width in step with
      the `sizes` of the picture in ProjectCard. */
@@ -55,10 +64,17 @@
 
 .wheel[data-wheel] {
   /* The row of resting places is what scrolls. The cards stay in view above it. */
+  /* A finger keeps the browser's own snapping, whose momentum already glides. A mouse or a
+     trackpad does not: the script glides the wheel onto a card when they stop. */
   & .track {
     padding-inline: 0;
     scroll-padding-inline: 0;
+    scroll-snap-type: none;
     user-select: none;
+
+    @media (pointer: coarse) {
+      scroll-snap-type: x mandatory;
+    }
 
     @media (pointer: fine) {
       cursor: grab;
@@ -75,12 +91,18 @@
     margin-right: -100%;
   }
 
-  /* Flat by default: what a visitor gets who asks for less motion, and what a browser that
-     cannot draw in 3D falls back to. */
+  /* Flat by default: what a browser that cannot draw in 3D falls back to. */
   & .stage > li {
     grid-area: 1 / 1;
     transform: translateX(calc(var(--o) * var(--step)));
     scroll-snap-align: none;
+    transition: --face var(--duration-flip) var(--ease-out);
+  }
+
+  /* A card turned over comes to the front of its neighbours. */
+  & .stage > li:has([data-flipped]) {
+    --face: 1;
+    z-index: 1;
   }
 
   & .stage > li[data-off] {
@@ -109,7 +131,11 @@
   }
 }
 
-/* While the mouse drags it, the row goes exactly where it is taken. */
+/* While the mouse drags it, or the script glides it, the row goes exactly where it is taken. */
+.wheel[data-gliding] .track {
+  scroll-snap-type: none;
+}
+
 .wheel[data-dragging] {
   & .track {
     scroll-snap-type: none;
@@ -123,7 +149,7 @@
 
 /* The wheel proper: cards 24 degrees apart on a wheel just wide enough that neighbours clear
    each other. The centre card faces the visitor; the others turn away, recede and dim. */
-@media (prefers-reduced-motion: no-preference) and (-webkit-transform-3d) {
+@media (-webkit-transform-3d) {
   .wheel[data-wheel] {
     /* Only `perspective`, and no `transform-style: preserve-3d`: the cards never overlap, so
        they need no sorting by depth, and with it Chromium cuts the edge off a card that
@@ -132,11 +158,16 @@
       perspective: 90rem;
     }
 
-    /* The wheel's radius is the distance between two cards divided by 24 degrees in radians. */
+    /* The wheel's radius is the distance between two cards divided by 24 degrees in radians.
+       A card that faces the visitor (`--face`) turns back by its angle on the wheel where it
+       stands, comes forward a little and is no longer dimmed. */
     & .stage > li {
       transform: translateZ(calc(var(--step) * -2.387)) rotateY(calc(var(--o) * 24deg))
-        translateZ(calc(var(--step) * 2.387));
-      filter: brightness(calc(1 - min(0.45, max(var(--o), var(--o) * -1) * 0.225)));
+        translateZ(calc(var(--step) * 2.387)) rotateY(calc(var(--o) * -24deg * var(--face)))
+        translateZ(calc(var(--face) * 3rem));
+      filter: brightness(
+        calc(1 - min(0.45, max(var(--o), var(--o) * -1) * 0.225) * (1 - var(--face)))
+      );
     }
   }
 }

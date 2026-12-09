@@ -48,8 +48,8 @@
   pointer-events: auto;
 }
 
-/* By default the faces swap with a cross-fade. That is what visitors who ask for reduced
-   motion get, and what any browser that cannot draw in 3D falls back to. */
+/* By default the faces swap with a cross-fade. That is what a browser that cannot draw in 3D
+   falls back to. */
 .face {
   display: grid;
   overflow: hidden;
@@ -69,16 +69,15 @@
   opacity: 1;
 }
 
-/* The real turn, where motion is welcome and the browser reports that it can draw in 3D.
-   Despite its prefix, `-webkit-transform-3d` is the name every browser answers to. */
-@media (prefers-reduced-motion: no-preference) and (-webkit-transform-3d) {
-  /* The turn runs a little past its end and settles, which is what makes it feel like a card
-     and not a hinge. */
+/* The real turn, where the browser reports that it can draw in 3D. Despite its prefix,
+   `-webkit-transform-3d` is the name every browser answers to. The script turns the card with
+   a spring (see FlipCard); this rule only stands in for it until the script has loaded. */
+@media (-webkit-transform-3d) {
   .faces {
     transform-style: preserve-3d;
     transition:
-      transform var(--duration-flip) var(--ease-spring),
-      translate var(--duration-base) var(--ease-out);
+      translate var(--duration-base) var(--ease-out),
+      rotate var(--duration-base) var(--ease-out);
   }
 
   /* Both faces stay opaque: which one shows is decided by which way the card is turned. */
@@ -97,15 +96,12 @@
     transform: rotateY(180deg);
   }
 
-  /* A slight lift and turn under the pointer hint that the card flips. */
+  /* A slight lift and turn under the pointer hint that the card flips. They are set with
+     `translate` and `rotate`, which add to the turn the script sets with `transform`. */
   @media (hover: hover) {
     .card:hover .faces {
       translate: 0 -0.5rem;
-      transform: rotateY(8deg);
-    }
-
-    .card[data-flipped]:hover .faces {
-      transform: rotateY(172deg);
+      rotate: y 8deg;
     }
   }
 }

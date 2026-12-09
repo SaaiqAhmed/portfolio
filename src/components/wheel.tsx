@@ -21,7 +21,10 @@ const DRAG_START = 6
  * The cards stay put inside it, and a script places each one by how far the row has scrolled,
  * counted round the number of cards (the stylesheet turns that into a place on a wheel). When
  * scrolling stops, the row jumps back by whole turns, which changes nothing on screen.
- * A mouse can also drag it, and pointer devices get arrow buttons.
+ * A mouse can also drag it, and pointer devices get arrow buttons. Every move a script makes,
+ * and every move a mouse or trackpad leaves between two cards, ends in a glide onto a card
+ * (GSAP), not in the browser's snap, which can be a jump. A finger keeps the browser's own
+ * momentum and snapping, which already glide.
  * Without scripts it is a plain row that scrolls.
  */
 export function Wheel({ label, children }: { label: string; children: ReactNode }) {
@@ -36,7 +39,7 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
     const track = wheel.querySelector<HTMLElement>(`.${styles.track}`)!
     const stage = wheel.querySelector<HTMLElement>(`.${styles.stage}`)!
     const cards = [...stage.children] as HTMLElement[]
-    const calm = matchMedia('(prefers-reduced-motion: reduce)')
+    const finger = matchMedia('(pointer: coarse)')
     // Safari before 26.2 does not say when scrolling has ended, so there a pause stands for it.
     const hearsEnd: boolean = 'onscrollend' in window
     const middle = count * Math.floor(SETS / 2)
@@ -46,6 +49,13 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
     let idle = 0
     let drag: { id: number; from: number; x: number; t: number; v: number; moved: boolean } | null =
       null
+    // The glide in progress, and the resting place it is headed for.
+    let glide: { to: number; stop: () => void } | null = null
+    // Where the wheel stood when a card was last pressed. A turned card turns back once the
+    // wheel has moved half a card from there.
+    let pressed: number | null = null
+    let gsap: (typeof import('gsap'))['gsap'] | undefined
+    import('gsap').then((module) => (gsap = module.gsap))
 
     /** Which resting place is at the centre. Between two of them it is a fraction. */
     const position = () => (track.scrollLeft + track.clientWidth / 2) / step - 0.5
@@ -57,6 +67,10 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
       // Within that hair the card is square on, which keeps its text sharp.
       const read = position()
       const at = Math.abs(read - Math.round(read)) < 0.004 ? Math.round(read) : read
+      if (pressed !== null && Math.abs(read - pressed) > 0.5) {
+        pressed = null
+        setFlipped?.(null)
+      }
       cards.forEach((card, index) => {
         const offset = offsetOf(index, at, count)
         const shown = showing(offset, count)
@@ -67,32 +81,56 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
       })
     }
 
-    const settle = () => {
-      if (drag?.moved) return
+    const settle = (): void => {
+      if (drag?.moved || glide) return
       wheel.removeAttribute('data-dragging')
-      const now = Math.round(position())
+      const read = position()
+      const now = Math.round(read)
+      // A mouse or a trackpad can leave the wheel between two cards. It glides onto the nearer.
+      if (Math.abs(read - now) > 0.004 && !finger.matches) return go(now, 0.45)
       resting = middle + ((((now - middle) % count) + count) % count)
-      if (resting !== now) track.scrollTo({ left: leftFor(resting), behavior: 'instant' })
-      // A turned card that has left the centre turns back.
-      const turned = stage.querySelector('[data-flipped]')?.closest('li')
-      if (turned && cards.indexOf(turned as HTMLElement) !== resting % count) setFlipped?.(null)
+      if (resting === now) return
+      track.scrollTo({ left: leftFor(resting), behavior: 'instant' })
+      if (pressed !== null) pressed += resting - now
     }
 
-    const go = (place: number) => {
-      const left = leftFor(place)
-      const smooth = !calm.matches && Math.abs(left - track.scrollLeft) > 1
-      track.scrollTo({ left, behavior: smooth ? 'smooth' : 'instant' })
-      // Nothing announces the end of a scroll that never moved.
-      if (!smooth) settle()
+    const stop = () => {
+      glide?.stop()
+      glide = null
+      wheel.removeAttribute('data-gliding')
     }
-    turn.current = (by) => go(Math.round(position()) + by)
+
+    /** Glides to a resting place, slowing as it arrives. */
+    const go = (place: number, duration = 0.6, ease = 'power3.out'): void => {
+      stop()
+      const left = leftFor(place)
+      if (Math.abs(left - track.scrollLeft) < 1) return settle()
+      // GSAP arrives a moment after the page. Until then the browser glides.
+      if (!gsap) return track.scrollTo({ left, behavior: 'smooth' })
+      wheel.toggleAttribute('data-gliding', true)
+      const tween = gsap.to(track, {
+        scrollLeft: left,
+        duration,
+        ease,
+        onComplete: () => {
+          glide = null
+          wheel.removeAttribute('data-gliding')
+          settle()
+        },
+      })
+      glide = { to: place, stop: () => tween.kill() }
+    }
+    turn.current = (by) => go((glide?.to ?? Math.round(position())) + by, 0.65, 'power3.inOut')
 
     /** Brings a card to the centre, the shorter way round. */
     const centre = (target: EventTarget | null) => {
       const index = cards.findIndex((card) => card.contains(target as Node))
       const at = Math.round(position())
       const away = index < 0 ? 0 : Math.round(offsetOf(index, at, count))
-      if (away) go(at + away)
+      if (!away) return
+      // The keyboard moving into the back of a turned card must not turn it back.
+      if (pressed !== null && cards[index]!.querySelector('[data-flipped]')) pressed += away
+      go(at + away)
     }
     const onFocus = (event: FocusEvent) => {
       // A mouse press focuses a card too, and that may be the start of a drag.
@@ -100,16 +138,25 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
       // A frame later, because WebKit's own scroll comes after this event and would cancel it.
       requestAnimationFrame(() => centre(event.target))
     }
-    const onClick = (event: MouseEvent) => centre(event.target)
+    // A card turns over where it stands; the wheel does not move.
+    const onClick = () => (pressed = position())
+    // Taking hold of the wheel, or scrolling it sideways, stops a glide where it is.
+    const onTake = () => stop()
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) stop()
+    }
 
     const onScroll = () => {
       frame ||= requestAnimationFrame(draw)
-      if (hearsEnd) return
+      // Firefox and WebKit can leave out `scrollend` after a wheel, so a pause stands in for it
+      // too, except under a finger, which may only be resting.
+      if (hearsEnd && finger.matches) return
       clearTimeout(idle)
       idle = window.setTimeout(settle, 140)
     }
 
     const onDown = (event: PointerEvent) => {
+      stop()
       if (event.pointerType !== 'mouse' || event.button !== 0) return
       const { pointerId: id, clientX: x, timeStamp: t } = event
       drag = { id, from: x, x, t, v: 0, moved: false }
@@ -148,9 +195,12 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
       }
       wheel.addEventListener('click', swallow, { capture: true, once: true })
       setTimeout(() => wheel.removeEventListener('click', swallow, { capture: true }))
-      // Thrown, it carries on a little the way it was going, then rests on the nearest card.
-      const thrown = track.scrollLeft - (event.timeStamp - t > 80 ? 0 : v * 200)
-      go(Math.round((thrown + track.clientWidth / 2) / step - 0.5))
+      // Thrown, it carries on the way it was going and slows onto the nearest card. A glide
+      // that eases out like this starts at three times its average speed, so over 0.6 s it
+      // leaves at the speed the mouse let go.
+      const thrown = event.timeStamp - t <= 80 && Math.abs(v) > 0.1
+      const left = track.scrollLeft - (thrown ? v * 200 : 0)
+      go(Math.round((left + track.clientWidth / 2) / step - 0.5), thrown ? 0.6 : 0.45)
     }
     // Without this a press on a card's picture starts dragging the picture itself.
     const onDragStart = (event: DragEvent) => event.preventDefault()
@@ -176,9 +226,14 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
     track.addEventListener('dragstart', onDragStart)
     stage.addEventListener('focusin', onFocus)
     stage.addEventListener('click', onClick)
+    track.addEventListener('wheel', onWheel, { passive: true })
+    track.addEventListener('touchstart', onTake, { passive: true })
     return () => {
+      stop()
       cancelAnimationFrame(frame)
       clearTimeout(idle)
+      track.removeEventListener('wheel', onWheel)
+      track.removeEventListener('touchstart', onTake)
       resized.disconnect()
       track.removeEventListener('scroll', onScroll)
       track.removeEventListener('scrollend', settle)
