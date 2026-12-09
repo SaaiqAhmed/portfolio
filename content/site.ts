@@ -28,7 +28,7 @@ export const site = {
   // PLACEHOLDER: Cloudflare's test key for the contact form's spam check, which always passes.
   // Replace it with the site key of your own Turnstile widget (the README has the steps).
   // The end-to-end tests set the variable, so they always build with the test key.
-  turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '1x00000000000000000000AA',
+  turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '0x4AAAAAAGnvvpGlr-krBIXh',
 
   // Project tags. `colour` is one of the palette bands defined in src/app/globals.css.
   tags: {
