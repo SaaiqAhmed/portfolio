@@ -15,6 +15,26 @@
 
 .toggle {
   border-radius: var(--radius-card);
+  cursor: pointer;
+}
+
+/* Under the pointer the card gains a ring with a soft glow. It is drawn once and only ever
+   faded, and it turns with the card. */
+.faces::after {
+  content: '';
+  grid-area: 1 / 1;
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 0 0 2px var(--color-accent),
+    0 0 2.5rem color-mix(in srgb, var(--color-accent) 40%, transparent);
+  opacity: 0;
+  transition: opacity var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .card:hover .faces::after {
+    opacity: 1;
+  }
 }
 
 /* Clicks pass through the faces to the toggle beneath them, so the whole card is one real
@@ -33,6 +53,9 @@
 .face {
   display: grid;
   overflow: hidden;
+  /* Keeps whatever a face layers with `z-index` inside that face. Without it Firefox draws
+     such a piece of the front through the back of a turned card, mirrored. */
+  isolation: isolate;
   border-radius: var(--radius-card);
   transition: opacity var(--duration-base) var(--ease-out);
 }
@@ -49,9 +72,13 @@
 /* The real turn, where motion is welcome and the browser reports that it can draw in 3D.
    Despite its prefix, `-webkit-transform-3d` is the name every browser answers to. */
 @media (prefers-reduced-motion: no-preference) and (-webkit-transform-3d) {
+  /* The turn runs a little past its end and settles, which is what makes it feel like a card
+     and not a hinge. */
   .faces {
     transform-style: preserve-3d;
-    transition: transform var(--duration-flip) var(--ease-in-out);
+    transition:
+      transform var(--duration-flip) var(--ease-spring),
+      translate var(--duration-base) var(--ease-out);
   }
 
   /* Both faces stay opaque: which one shows is decided by which way the card is turned. */
@@ -70,9 +97,10 @@
     transform: rotateY(180deg);
   }
 
-  /* A slight turn under the pointer hints that the card flips. */
+  /* A slight lift and turn under the pointer hint that the card flips. */
   @media (hover: hover) {
     .card:hover .faces {
+      translate: 0 -0.5rem;
       transform: rotateY(8deg);
     }
 

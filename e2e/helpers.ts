@@ -50,12 +50,37 @@ export async function navLink(page: Page, name: string) {
   return nav.getByRole('link', { name, exact: true })
 }
 
+/**
+ * Waits until nothing inside something is still moving or fading, such as a card that is
+ * turning over. Asked to press something that moves, Playwright scrolls it about between
+ * tries, and any sideways scroll of the wheel turns the wheel.
+ */
+export const finished = (target: Locator) =>
+  target.evaluate((element) =>
+    Promise.all(
+      element
+        .getAnimations({ subtree: true })
+        .map((animation) => animation.finished.catch(() => {})),
+    ),
+  )
+
 /** The timeline's entries on the About page: its events and its map. */
 export const timelineEntries = (page: Page) => page.locator('main ol > li')
 
-/** The cards in the row of featured projects on the home page. */
+/** The cards on the wheel of featured projects on the home page. */
 export const featuredCards = (page: Page) =>
   page.getByRole('list', { name: 'Featured projects' }).locator('> li')
+
+/** Which featured card sits at the centre of the wheel, or -1 while it is between two. */
+export const centredCard = (page: Page) =>
+  featuredCards(page).evaluateAll((cards) => {
+    const middle = (element: Element) => {
+      const { left, width } = element.getBoundingClientRect()
+      return left + width / 2
+    }
+    const centre = middle(cards[0]!.parentElement!)
+    return cards.findIndex((card) => Math.abs(middle(card) - centre) <= 1)
+  })
 
 /** One of the site's colours, written the way the browser reports a colour it has drawn. */
 export const colour = (page: Page, name: 'void' | 'ink' | 'accent' | 'line') =>

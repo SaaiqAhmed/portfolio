@@ -8,8 +8,8 @@ import { FlipGroup } from '@/components/flip-card'
 import { Icon, linkedinPath } from '@/components/icons'
 import { Picture } from '@/components/picture'
 import { ProjectCard } from '@/components/project-card'
-import { Scroller } from '@/components/scroller'
 import { Corona, TitleSlide } from '@/components/title-slide'
+import { Wheel } from '@/components/wheel'
 import { getProjects } from '@/lib/content'
 
 export const metadata: Metadata = { alternates: { canonical: '/' } }
@@ -84,13 +84,13 @@ export default async function HomePage() {
           </div>
           <div className="pin mt-8">
             <FlipGroup>
-              <Scroller label="Featured projects">
+              <Wheel label="Featured projects">
                 {featured.map((project) => (
-                  <li key={project.slug} className="w-[min(22rem,78vw,44vh)] shrink-0 snap-start">
+                  <li key={project.slug}>
                     <ProjectCard project={project} />
                   </li>
                 ))}
-              </Scroller>
+              </Wheel>
             </FlipGroup>
           </div>
         </Slide>

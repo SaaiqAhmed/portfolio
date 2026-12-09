@@ -1,8 +1,27 @@
 import type { Locator, Page } from '@playwright/test'
-import { atRest, expect, featuredCards, settleOn, test } from './helpers'
+import {
+  atRest,
+  centredCard,
+  colour,
+  expect,
+  featuredCards,
+  finished,
+  settleOn,
+  test,
+} from './helpers'
 
 const top = (section: Locator) =>
   section.evaluate((element) => Math.round(element.getBoundingClientRect().top))
+
+const row = (page: Page) => page.getByRole('list', { name: 'Featured projects' })
+/** What scrolls: the wheel turns as this row of resting places moves under the cards. */
+const track = (page: Page) => row(page).locator('..')
+/** Turns the wheel by a number of cards the way a swipe does, by scrolling it. */
+const turn = (page: Page, cards: number) =>
+  track(page).evaluate((scroller, by) => {
+    const place = scroller.querySelector(':scope > [aria-hidden="true"] > *')!
+    scroller.scrollBy({ left: place.getBoundingClientRect().width * by, behavior: 'instant' })
+  }, cards)
 
 test.describe('the sections of the home page', () => {
   test('each settle at the top of the screen in turn', async ({ page, visit, scroll }) => {
@@ -98,12 +117,14 @@ test.describe('the sections of the home page', () => {
   })
 })
 
-test.describe('the row of featured projects', () => {
-  const row = (page: Page) => page.getByRole('list', { name: 'Featured projects' })
+test.describe('the wheel of featured projects', () => {
+  let count = 0
 
   test.beforeEach(async ({ page, visit }) => {
     await visit('/')
     await settleOn(row(page))
+    count = await featuredCards(page).count()
+    await expect.poll(() => centredCard(page)).toBe(0)
   })
 
   test('lets a vertical scroll through to the page', async ({ page, isMobile }) => {
@@ -115,58 +136,83 @@ test.describe('the row of featured projects', () => {
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(before)
   })
 
-  test('scrolls sideways without moving the page', async ({ page, isMobile }) => {
-    const longer = await row(page).evaluate((list) => list.scrollWidth > list.clientWidth + 1)
-    test.skip(!longer, 'Every featured project fits on this screen')
-    const cards = featuredCards(page)
+  test('turns sideways without moving the page', async ({ page, isMobile }) => {
+    test.skip(count < 2, 'A single featured project has nowhere to turn to')
     const before = await page.evaluate(() => window.scrollY)
-    const edge = (await cards.first().boundingBox())!.x
 
     if (isMobile) {
-      await row(page).evaluate((list) => list.scrollBy({ left: list.clientWidth / 2 }))
+      await turn(page, 1)
     } else {
       await row(page).hover()
       await page.mouse.wheel(300, 0)
     }
-    await atRest(row(page))
-
-    // The row has moved on, and a card has settled where the first one started.
-    const edges = await cards.evaluateAll((items) =>
-      items.map((item) => item.getBoundingClientRect().x),
-    )
-    expect(edges[0]).toBeLessThan(edge - 1)
-    expect(edges.some((x) => Math.abs(x - edge) <= 1)).toBe(true)
+    // The next card has come to the centre, and the page has stayed where it was.
+    await expect.poll(() => centredCard(page)).toBe(1)
     expect(await page.evaluate(() => window.scrollY)).toBe(before)
   })
 
-  test('has arrows wherever there is a mouse', async ({ page }) => {
-    const back = page.getByRole('button', { name: 'Scroll back' })
-    const forward = page.getByRole('button', { name: 'Scroll forward' })
-    test.skip(!(await forward.isVisible()), 'No mouse here, or every project fits on screen')
-    const cards = featuredCards(page)
-
-    await expect(back).toBeDisabled()
-    await expect(cards.first()).toBeInViewport({ ratio: 0.99 })
-
-    // Forward to the end of the row, one card at a time.
-    for (let presses = 0; presses < 20 && (await forward.isEnabled()); presses++) {
-      await forward.click()
-      await atRest(row(page))
+  test('has no end: after the last card comes the first', async ({ page }) => {
+    test.skip(count < 2, 'A single featured project has nowhere to turn to')
+    // Forwards past the last card, one card at a time ...
+    for (let turns = 1; turns <= count + 1; turns++) {
+      await turn(page, 1)
+      await expect.poll(() => centredCard(page)).toBe(turns % count)
     }
-    await expect(forward).toBeDisabled()
-    await expect(cards.last()).toBeInViewport({ ratio: 0.99 })
-
-    await back.click()
-    await atRest(row(page))
-    await expect(forward).toBeEnabled()
+    // ... and back again past the first.
+    await turn(page, -2)
+    await expect.poll(() => centredCard(page)).toBe(count - 1)
+    await atRest(track(page))
+    await expect(featuredCards(page).nth(count - 1)).toBeInViewport({ ratio: 0.99 })
   })
 
-  test('brings each card fully into view as the keyboard reaches it', async ({ page }) => {
+  test('has arrows wherever there is a mouse, and neither ever runs out', async ({ page }) => {
+    const next = page.getByRole('button', { name: 'Next project' })
+    const previous = page.getByRole('button', { name: 'Previous project' })
+    test.skip(!(await next.isVisible()), 'No mouse here, or a single featured project')
+
+    await next.click()
+    await expect.poll(() => centredCard(page)).toBe(1)
+    await previous.click()
+    await expect.poll(() => centredCard(page)).toBe(0)
+    await previous.click()
+    await expect.poll(() => centredCard(page)).toBe(count - 1)
+    for (const arrow of [previous, next]) await expect(arrow).toBeEnabled()
+  })
+
+  test('follows a drag of the mouse, which never turns a card over', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'A finger scrolls the row itself, and Playwright cannot drag one')
+    test.skip(count < 2, 'A single featured project has nowhere to turn to')
+    const box = (await featuredCards(page).first().boundingBox())!
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+    const turned = row(page).locator('[aria-expanded="true"]')
+    /** Presses on the centre card, drags it to the left, holds it still and lets go. */
+    const drag = async (distance: number) => {
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x - distance, y, { steps: 12 })
+      // Let go at rest: a wheel that is thrown carries on for a card or two.
+      await page.waitForTimeout(150)
+      await page.mouse.up()
+    }
+
+    // A short drag that ends on the card it began on: the wheel springs back.
+    await drag(60)
+    await expect.poll(() => centredCard(page)).toBe(0)
+    await expect(turned).toHaveCount(0)
+
+    // A drag as long as a card is wide brings the next card to the centre.
+    await drag(box.width)
+    await expect.poll(() => centredCard(page)).toBe(1)
+    await expect(turned).toHaveCount(0)
+  })
+
+  test('brings each card to the centre as the keyboard reaches it', async ({ page }) => {
     const cards = featuredCards(page)
     await cards.first().getByRole('button').focus()
-    for (const card of await cards.all()) {
+    for (const [place, card] of (await cards.all()).entries()) {
       await expect(card.getByRole('button')).toBeFocused()
-      await atRest(row(page))
+      await expect.poll(() => centredCard(page)).toBe(place)
+      await atRest(track(page))
       await expect(card).toBeInViewport({ ratio: 0.99 })
       await page.keyboard.press('Tab')
     }
@@ -196,9 +242,11 @@ test.describe('a project card', () => {
     await link(first).focus()
     await expect(link(first)).toBeFocused()
 
+    // A card off to the side comes to the centre as it turns over.
     await toggle(second).click()
     await expect(toggle(second)).toHaveAttribute('aria-expanded', 'true')
     await expect(toggle(first)).toHaveAttribute('aria-expanded', 'false')
+    await expect.poll(() => centredCard(page)).toBe(1)
 
     await page.keyboard.press('Escape')
     await expect(toggle(second)).toHaveAttribute('aria-expanded', 'false')
@@ -218,6 +266,7 @@ test.describe('a project card', () => {
     const title = await toggle(card).innerText()
 
     await toggle(card).click()
+    await finished(card)
     await link(card).click()
     await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
@@ -237,6 +286,36 @@ test.describe('a project card', () => {
     await page.keyboard.press('Escape')
     await expect(toggle(card)).toHaveAttribute('aria-expanded', 'false')
     await expect(toggle(card)).toBeFocused()
+  })
+
+  test('turns back when the wheel carries it away from the centre', async ({ page }) => {
+    test.skip((await cards(page).count()) < 2, 'A single featured project has nowhere to turn to')
+    const card = cards(page).first()
+    await toggle(card).click()
+    await expect(toggle(card)).toHaveAttribute('aria-expanded', 'true')
+
+    await turn(page, 1)
+    await expect.poll(() => centredCard(page)).toBe(1)
+    await expect(toggle(card)).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('shows that the pointer is over it', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'A touch screen has no pointer to hover with')
+    const card = cards(page).first()
+    // The mark in the corner is a filled disc, which turns to the accent with the card.
+    const mark = card.locator('svg').first()
+    await page.mouse.move(0, 0)
+    await expect(mark).toHaveCSS('background-color', await colour(page, 'ink'))
+
+    await card.hover()
+    await expect(mark).toHaveCSS('background-color', await colour(page, 'accent'))
+    await expect(toggle(card)).toHaveCSS('cursor', 'pointer')
+    // A ring in the accent fades in around the card.
+    const ring = () =>
+      card.evaluate(
+        (item) => getComputedStyle(item.querySelector('button + *')!, '::after').opacity,
+      )
+    await expect.poll(ring).toBe('1')
   })
 
   test('turns in 3D where the browser can draw it', async ({ page, browserName }) => {

@@ -1,0 +1,142 @@
+/* The wheel of project cards on the home page. See Wheel for how it moves. */
+
+/* How far a card is from the centre of the wheel, in cards. The script sets it on each card
+   as the row scrolls. It is registered so that it stays on the card and is not handed down
+   to everything inside it, which would be restyled on every frame. */
+@property --o {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.wheel {
+  /* One card, and the distance from one card to the next. Keep the card's width in step with
+     the `sizes` of the picture in ProjectCard. */
+  --card: min(22rem, 78vw, 44vh);
+  --step: calc(var(--card) + 1.5rem);
+}
+
+/* Without scripts this is a plain row that scrolls sideways and settles on each card. */
+.track {
+  scroll-snap-type: x mandatory;
+}
+
+.stage {
+  display: flex;
+  flex: none;
+  gap: 1.5rem;
+}
+
+.stage > li {
+  flex: none;
+  width: var(--card);
+  scroll-snap-align: start;
+}
+
+.slots,
+.arrows {
+  display: none;
+}
+
+/* With scripts on the way, the cards wait unseen for the wheel instead of showing as a row
+   and then jumping into place. If the scripts never arrive, the row shows after four
+   seconds. */
+@media (scripting: enabled) {
+  .wheel[data-turns]:not([data-wheel]) .stage {
+    animation: late 0s 4s both;
+  }
+}
+
+@keyframes late {
+  from {
+    opacity: 0;
+  }
+}
+
+.wheel[data-wheel] {
+  /* The row of resting places is what scrolls. The cards stay in view above it. */
+  & .track {
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+    user-select: none;
+
+    @media (pointer: fine) {
+      cursor: grab;
+    }
+  }
+
+  & .stage {
+    position: sticky;
+    left: 0;
+    display: grid;
+    place-items: center;
+    gap: 0;
+    width: 100%;
+    margin-right: -100%;
+  }
+
+  /* Flat by default: what a visitor gets who asks for less motion, and what a browser that
+     cannot draw in 3D falls back to. */
+  & .stage > li {
+    grid-area: 1 / 1;
+    transform: translateX(calc(var(--o) * var(--step)));
+    scroll-snap-align: none;
+  }
+
+  & .stage > li[data-off] {
+    pointer-events: none;
+  }
+
+  & .slots {
+    display: flex;
+    flex: none;
+  }
+
+  & .slots > * {
+    flex: none;
+    width: var(--step);
+    height: 1px;
+    scroll-snap-align: center;
+  }
+
+  @media (pointer: fine) {
+    & .arrows {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 2rem;
+    }
+  }
+}
+
+/* While the mouse drags it, the row goes exactly where it is taken. */
+.wheel[data-dragging] {
+  & .track {
+    scroll-snap-type: none;
+  }
+
+  & .track,
+  & button {
+    cursor: grabbing;
+  }
+}
+
+/* The wheel proper: cards 24 degrees apart on a wheel just wide enough that neighbours clear
+   each other. The centre card faces the visitor; the others turn away, recede and dim. */
+@media (prefers-reduced-motion: no-preference) and (-webkit-transform-3d) {
+  .wheel[data-wheel] {
+    /* Only `perspective`, and no `transform-style: preserve-3d`: the cards never overlap, so
+       they need no sorting by depth, and with it Chromium cuts the edge off a card that
+       tilts under the pointer. */
+    & .stage {
+      perspective: 90rem;
+    }
+
+    /* The wheel's radius is the distance between two cards divided by 24 degrees in radians. */
+    & .stage > li {
+      transform: translateZ(calc(var(--step) * -2.387)) rotateY(calc(var(--o) * 24deg))
+        translateZ(calc(var(--step) * 2.387));
+      filter: brightness(calc(1 - min(0.45, max(var(--o), var(--o) * -1) * 0.225)));
+    }
+  }
+}

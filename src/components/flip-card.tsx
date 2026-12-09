@@ -5,7 +5,7 @@ import styles from './flip-card.module.css'
 
 type Flipped = [id: string | null, set: (id: string | null) => void]
 
-const FlipContext = createContext<Flipped | null>(null)
+export const FlipContext = createContext<Flipped | null>(null)
 
 /** Shares which card is turned over, so that only one card in the group is at a time. */
 export function FlipGroup({ children }: { children: ReactNode }) {

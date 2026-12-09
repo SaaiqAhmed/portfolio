@@ -1,5 +1,13 @@
 import type { Locator } from '@playwright/test'
-import { atEnd, expect, featuredCards, settleOn, test, timelineEntries } from './helpers'
+import {
+  atEnd,
+  centredCard,
+  expect,
+  featuredCards,
+  settleOn,
+  test,
+  timelineEntries,
+} from './helpers'
 
 // What a visitor gets who has asked their device for less motion: things still fade from one
 // to the next, and nothing slides, turns or grows.
@@ -105,5 +113,30 @@ test.describe('with reduced motion', () => {
     // The link on the back still works.
     await card.locator('a').click()
     await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+$/)
+  })
+
+  test('the wheel of projects is a flat strip that still goes round', async ({ page, visit }) => {
+    await visit('/')
+    const cards = featuredCards(page)
+    const count = await cards.count()
+    test.skip(count < 2, 'A single featured project has nowhere to turn to')
+    await settleOn(cards.first())
+    await expect.poll(() => centredCard(page)).toBe(0)
+
+    // Every card faces forward at its full size and brightness, side by side.
+    for (const card of await cards.all()) {
+      await expect(card).toHaveCSS('transform', /^matrix\(1, 0, 0, 1, -?[\d.]+, 0\)$/)
+      await expect(card).toHaveCSS('filter', 'none')
+    }
+    // Backwards from the first card is the last one.
+    await cards
+      .first()
+      .locator('..')
+      .locator('..')
+      .evaluate((scroller) => {
+        const place = scroller.querySelector(':scope > [aria-hidden="true"] > *')!
+        scroller.scrollBy({ left: -place.getBoundingClientRect().width, behavior: 'instant' })
+      })
+    await expect.poll(() => centredCard(page)).toBe(count - 1)
   })
 })

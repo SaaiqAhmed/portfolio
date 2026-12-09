@@ -1,0 +1,227 @@
+'use client'
+
+import { Children, use, useEffect, useRef, type ReactNode } from 'react'
+import { offsetOf, showing } from '@/lib/wheel'
+import { Button } from './button'
+import { FlipContext } from './flip-card'
+import { Icon } from './icons'
+import styles from './wheel.module.css'
+
+// The scrolling runs through this many copies of the row of resting places. The wheel always
+// comes to rest in the middle copy, so there is room to throw it a long way in either
+// direction.
+const SETS = 5
+/** How far, in pixels, the mouse moves before a press becomes a drag and not a click. */
+const DRAG_START = 6
+
+/**
+ * A row of cards with no ends: after the last comes the first. The browser's own sideways
+ * scrolling moves it, so swipes, trackpads and momentum work as they do anywhere else, and a
+ * vertical scroll over it still moves the page. What scrolls is a row of empty resting places.
+ * The cards stay put inside it, and a script places each one by how far the row has scrolled,
+ * counted round the number of cards (the stylesheet turns that into a place on a wheel). When
+ * scrolling stops, the row jumps back by whole turns, which changes nothing on screen.
+ * A mouse can also drag it, and pointer devices get arrow buttons.
+ * Without scripts it is a plain row that scrolls.
+ */
+export function Wheel({ label, children }: { label: string; children: ReactNode }) {
+  const root = useRef<HTMLDivElement>(null)
+  const turn = useRef<(cards: number) => void>(() => {})
+  const count = Children.count(children)
+  const setFlipped = use(FlipContext)?.[1]
+
+  useEffect(() => {
+    if (count < 2) return
+    const wheel = root.current!
+    const track = wheel.querySelector<HTMLElement>(`.${styles.track}`)!
+    const stage = wheel.querySelector<HTMLElement>(`.${styles.stage}`)!
+    const cards = [...stage.children] as HTMLElement[]
+    const calm = matchMedia('(prefers-reduced-motion: reduce)')
+    // Safari before 26.2 does not say when scrolling has ended, so there a pause stands for it.
+    const hearsEnd: boolean = 'onscrollend' in window
+    const middle = count * Math.floor(SETS / 2)
+    let step = 1
+    let resting = middle
+    let frame = 0
+    let idle = 0
+    let drag: { id: number; from: number; x: number; t: number; v: number; moved: boolean } | null =
+      null
+
+    /** Which resting place is at the centre. Between two of them it is a fraction. */
+    const position = () => (track.scrollLeft + track.clientWidth / 2) / step - 0.5
+    const leftFor = (place: number) => (place + 0.5) * step - track.clientWidth / 2
+
+    const draw = () => {
+      frame = 0
+      // The scroll position is rounded to a pixel, so a resting place can read a hair off.
+      // Within that hair the card is square on, which keeps its text sharp.
+      const read = position()
+      const at = Math.abs(read - Math.round(read)) < 0.004 ? Math.round(read) : read
+      cards.forEach((card, index) => {
+        const offset = offsetOf(index, at, count)
+        const shown = showing(offset, count)
+        card.style.setProperty('--o', offset.toFixed(3))
+        card.style.opacity = shown.toFixed(2)
+        // A card that cannot be seen must not take a click meant for what is behind it.
+        card.toggleAttribute('data-off', shown === 0)
+      })
+    }
+
+    const settle = () => {
+      if (drag?.moved) return
+      wheel.removeAttribute('data-dragging')
+      const now = Math.round(position())
+      resting = middle + ((((now - middle) % count) + count) % count)
+      if (resting !== now) track.scrollTo({ left: leftFor(resting), behavior: 'instant' })
+      // A turned card that has left the centre turns back.
+      const turned = stage.querySelector('[data-flipped]')?.closest('li')
+      if (turned && cards.indexOf(turned as HTMLElement) !== resting % count) setFlipped?.(null)
+    }
+
+    const go = (place: number) => {
+      const left = leftFor(place)
+      const smooth = !calm.matches && Math.abs(left - track.scrollLeft) > 1
+      track.scrollTo({ left, behavior: smooth ? 'smooth' : 'instant' })
+      // Nothing announces the end of a scroll that never moved.
+      if (!smooth) settle()
+    }
+    turn.current = (by) => go(Math.round(position()) + by)
+
+    /** Brings a card to the centre, the shorter way round. */
+    const centre = (target: EventTarget | null) => {
+      const index = cards.findIndex((card) => card.contains(target as Node))
+      const at = Math.round(position())
+      const away = index < 0 ? 0 : Math.round(offsetOf(index, at, count))
+      if (away) go(at + away)
+    }
+    const onFocus = (event: FocusEvent) => {
+      // A mouse press focuses a card too, and that may be the start of a drag.
+      if (!(event.target as Element).matches(':focus-visible')) return
+      // A frame later, because WebKit's own scroll comes after this event and would cancel it.
+      requestAnimationFrame(() => centre(event.target))
+    }
+    const onClick = (event: MouseEvent) => centre(event.target)
+
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(draw)
+      if (hearsEnd) return
+      clearTimeout(idle)
+      idle = window.setTimeout(settle, 140)
+    }
+
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return
+      const { pointerId: id, clientX: x, timeStamp: t } = event
+      drag = { id, from: x, x, t, v: 0, moved: false }
+    }
+    const onMove = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return
+      // The button was let go somewhere this row never heard about.
+      if (!(event.buttons & 1)) {
+        drag = null
+        return
+      }
+      if (!drag.moved) {
+        if (Math.abs(event.clientX - drag.from) < DRAG_START) return
+        drag.moved = true
+        drag.x = event.clientX
+        // From here the row follows the mouse wherever it goes, and settling has to wait.
+        track.setPointerCapture(drag.id)
+        wheel.toggleAttribute('data-dragging', true)
+      }
+      const moved = event.clientX - drag.x
+      const elapsed = Math.max(1, event.timeStamp - drag.t)
+      drag.v = 0.7 * (moved / elapsed) + 0.3 * drag.v
+      drag.x = event.clientX
+      drag.t = event.timeStamp
+      track.scrollLeft -= moved
+    }
+    const onUp = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return
+      const { moved, v, t } = drag
+      drag = null
+      if (!moved) return
+      // The click that ends a drag is not a click on a card.
+      const swallow = (click: Event) => {
+        click.stopPropagation()
+        click.preventDefault()
+      }
+      wheel.addEventListener('click', swallow, { capture: true, once: true })
+      setTimeout(() => wheel.removeEventListener('click', swallow, { capture: true }))
+      // Thrown, it carries on a little the way it was going, then rests on the nearest card.
+      const thrown = track.scrollLeft - (event.timeStamp - t > 80 ? 0 : v * 200)
+      go(Math.round((thrown + track.clientWidth / 2) / step - 0.5))
+    }
+    // Without this a press on a card's picture starts dragging the picture itself.
+    const onDragStart = (event: DragEvent) => event.preventDefault()
+
+    const measure = () => {
+      // Not `offsetWidth`: a resting place is rarely a whole number of pixels wide, and the
+      // rounding would add up along the row.
+      step = wheel.querySelector(`.${styles.slots} > *`)!.getBoundingClientRect().width || 1
+      track.scrollTo({ left: leftFor(resting), behavior: 'instant' })
+      draw()
+    }
+    wheel.toggleAttribute('data-wheel', true)
+    measure()
+    const resized = new ResizeObserver(measure)
+    resized.observe(track)
+
+    track.addEventListener('scroll', onScroll, { passive: true })
+    track.addEventListener('scrollend', settle)
+    track.addEventListener('pointerdown', onDown)
+    track.addEventListener('pointermove', onMove)
+    track.addEventListener('pointerup', onUp)
+    track.addEventListener('pointercancel', onUp)
+    track.addEventListener('dragstart', onDragStart)
+    stage.addEventListener('focusin', onFocus)
+    stage.addEventListener('click', onClick)
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(idle)
+      resized.disconnect()
+      track.removeEventListener('scroll', onScroll)
+      track.removeEventListener('scrollend', settle)
+      track.removeEventListener('pointerdown', onDown)
+      track.removeEventListener('pointermove', onMove)
+      track.removeEventListener('pointerup', onUp)
+      track.removeEventListener('pointercancel', onUp)
+      track.removeEventListener('dragstart', onDragStart)
+      stage.removeEventListener('focusin', onFocus)
+      stage.removeEventListener('click', onClick)
+    }
+  }, [count, setFlipped])
+
+  return (
+    // A single card has nowhere to turn to, so it is never made into a wheel.
+    <div ref={root} className={styles.wheel} data-turns={count > 1 || undefined}>
+      {/* The row runs to both edges of the screen, however wide the page around it is.
+          `--bleed` is the distance from the page's edge to the screen's. The space above and
+          below gives a card room to turn over and to glow without being clipped. */}
+      <div
+        className={`${styles.track} scroll-row -mx-(--bleed) -my-10 scroll-px-(--bleed) px-(--bleed) py-10 [--bleed:calc(max(0px,(100vw_-_var(--container-page))_/_2)_+_var(--spacing-gutter))]`}
+      >
+        <ul aria-label={label} className={styles.stage}>
+          {children}
+        </ul>
+        <div className={styles.slots} aria-hidden="true">
+          {Array.from({ length: count * SETS }, (_, place) => (
+            <span key={place} />
+          ))}
+        </div>
+      </div>
+      {count > 1 && (
+        <div className={styles.arrows}>
+          <Button variant="icon" onClick={() => turn.current(-1)}>
+            <Icon name="arrow-left" />
+            <span className="sr-only">Previous project</span>
+          </Button>
+          <Button variant="icon" onClick={() => turn.current(1)}>
+            <Icon name="arrow-right" />
+            <span className="sr-only">Next project</span>
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}

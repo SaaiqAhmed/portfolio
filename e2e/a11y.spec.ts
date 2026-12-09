@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { expect, featuredCards, PAGES, settleOn, test, timelineEntries } from './helpers'
+import { expect, featuredCards, finished, PAGES, settleOn, test, timelineEntries } from './helpers'
 
 /** Runs axe's WCAG 2.2 A and AA rules over the page as it stands, and expects no failures. */
 async function check(page: Page) {
@@ -40,7 +40,7 @@ test.describe('the automated accessibility checks pass', () => {
     await card.getByRole('button').click()
     await expect(card.getByRole('button')).toHaveAttribute('aria-expanded', 'true')
     // The back has to finish arriving before its colours can be judged.
-    await card.locator('a').click({ trial: true })
+    await finished(card)
     await check(page)
   })
 
