@@ -58,6 +58,20 @@ the project starts with.
 | `npm run screens`   | Screenshots of every page at every size (run `preview` first)      |
 | `npm run brand`     | Redraws the icons and the share image (see [Pictures](#pictures))  |
 
+### If nothing moves
+
+The site follows each visitor's setting for reduced motion. With that setting on, things only
+fade: a card does not turn over, the wheel of projects is a flat strip, the sections of the home
+page do not glide, and the map is a still picture.
+
+So if you see no movement on your own machine, look at that setting first. On Windows it is
+**Settings > Accessibility > Visual effects > Animation effects**, which has to be on. To see
+either version without changing your system, open Chrome's developer tools and use
+**Rendering > Emulate CSS media feature prefers-reduced-motion**.
+
+The dissolve between the sections of the home page also needs a recent browser (Chrome or Edge
+115, Safari 26, Firefox 159). An older one scrolls from section to section without it.
+
 ## Edit the content
 
 Everything you would change lives in [content/](content/). No component code needs to change.
@@ -93,7 +107,7 @@ The settings between the `---` lines at the top:
 | `gallery`  | no     | More pictures, each with `alt` and `src`                           |
 | `github`   | no     | Link to the code                                                   |
 | `team`     | no     | People, each with a `name` and an optional `linkedin` link         |
-| `featured` | no     | `true` puts the project in the row on the home page                |
+| `featured` | no     | `true` puts the project on the wheel of cards on the home page     |
 
 Below the second `---`, write the project up in Markdown.
 
@@ -131,7 +145,17 @@ where you can. Transparency made the copies of the portrait three times as heavy
 picture without it.
 
 The résumé is a file in [public/](public/); replace it and, if its name changed, update `resume`
-in `content/site.ts`.
+in `content/site.ts`. Anyone can download it, and this repository is public, so check first
+that the file holds no email address or phone number. A Word file keeps text that the page does
+not show:
+
+- a footer or header kept for pages the document does not have. Open the footer, then untick
+  **Different First Page** and **Different Odd & Even Pages** to see every one of them;
+- comments, tracked changes and the names in the file's properties. **File > Info > Check for
+  Issues > Inspect Document** finds and removes these, but not the footers above.
+
+Check before you commit: a file that has been committed stays in the repository's history after
+it is replaced.
 
 The browser-tab icons and the picture shown when the site is shared are files in
 [src/app/](src/app/). After changing your name, the icon or the title slide, redraw them: run
