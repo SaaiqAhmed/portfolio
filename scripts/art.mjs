@@ -138,9 +138,9 @@ function corona(x, y) {
 // Stronger specks are rarer, as in film, so every layer carries a third of the texture and
 // no one tile's pattern stands out.
 const GRAIN = [
-  [251, 0.2, 0.13, 0.33],
-  [307, 0.1, 0.07, 0.45],
-  [359, 0.06, 0.04, 0.6],
+  [251, 0.12, 0.08, 0.33],
+  [307, 0.06, 0.04, 0.45],
+  [359, 0.036, 0.024, 0.6],
 ]
 
 async function grain([size, dark, light, strength], index) {
