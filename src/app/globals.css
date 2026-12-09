@@ -51,6 +51,8 @@
   --ease-*: initial;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Runs a little past its end and settles, as a turned card does. */
+  --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
   --duration-quick: 160ms;
   --duration-base: 320ms;
   --duration-flip: 640ms;

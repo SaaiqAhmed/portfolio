@@ -17,6 +17,8 @@
   top: var(--spacing-nav);
   width: 100%;
   height: calc(100dvh - var(--spacing-nav));
+  /* The current node grows a little past the rail's left edge. */
+  overflow: visible;
 }
 
 .line {
@@ -28,7 +30,6 @@
   fill: var(--color-ink);
   transform: scaleY(0);
   transform-origin: 0 4%;
-  transition: transform var(--duration-base) var(--ease-out);
 }
 
 /* A node is an outline until its event is reached. The fill then stays. */
@@ -64,14 +65,33 @@
   opacity: 1;
 }
 
+/* Where motion is welcome the line grows instead of jumping, and the current node swells. */
+@media (prefers-reduced-motion: no-preference) {
+  .reached {
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .ring,
+  .dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-spring);
+  }
+
+  .node[data-current] :is(.ring, .dot) {
+    transform: scale(1.25);
+  }
+}
+
 .stage,
 .steps {
   grid-area: 1 / 2;
 }
 
 /* By default the events are a plain list, one after another. That is what a visitor gets who
-   asks for reduced motion or has no JavaScript, and what any screen too short to hold a whole
-   event falls back to. */
+   has no JavaScript, and what any screen too short to hold a whole event falls back to. */
 .stage {
   display: grid;
   /* Without this an event would be as wide as its row of photos, not as wide as the screen. */
@@ -88,7 +108,7 @@
    put, and the page scrolls through one empty step per event: the step at the top of the
    screen decides which event shows. Steps are sized in `lvh`, which does not change when a
    phone's browser bars slide away, so the event on show never changes by itself. */
-@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 30rem) {
+@media (scripting: enabled) and (min-height: 30rem) {
   .timeline:not([data-list]) {
     & .stage {
       position: sticky;
@@ -122,15 +142,52 @@
       padding-bottom: 100lvh;
     }
 
-    & .step {
+    /* A map is a still picture for a visitor who asks for less motion, so there it takes one
+       step like any event. */
+    & .step,
+    & .flight {
       height: 85vh;
       height: 85lvh;
+    }
+  }
+}
+
+/* Where motion is welcome, an event also goes out of focus as it leaves and comes into focus
+   as it arrives: it shrinks a little and drifts the way the page is scrolling. A device with
+   a mouse blurs it too. Phones do not, because blurring an area that size can cost them
+   frames. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 30rem) {
+  .timeline:not([data-list]) {
+    & .entry {
+      scale: 0.96;
+      translate: 0 2rem;
+      transition-property: opacity, scale, translate, filter;
+    }
+
+    /* An event already passed has left upwards. */
+    & .entry[data-past] {
+      translate: 0 -2rem;
+    }
+
+    & .entry[data-current] {
+      scale: 1;
+      translate: 0;
     }
 
     /* The map needs room for its whole flight. */
     & .flight {
       height: 320vh;
       height: 320lvh;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      & .entry {
+        filter: blur(6px);
+      }
+
+      & .entry[data-current] {
+        filter: none;
+      }
     }
   }
 }

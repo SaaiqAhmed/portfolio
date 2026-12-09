@@ -1,26 +1,35 @@
+import type { Locator } from '@playwright/test'
 import { atEnd, expect, featuredCards, settleOn, test, timelineEntries } from './helpers'
 
-// What a visitor gets who has asked their device for less motion.
+// What a visitor gets who has asked their device for less motion: things still fade from one
+// to the next, and nothing slides, turns or grows.
 test.use({ reducedMotion: 'reduce' })
 
-test.describe('with reduced motion', () => {
-  test('the timeline is a plain list beside the rail', async ({ page, visit }) => {
-    await visit('/about')
-    const boxes = await timelineEntries(page).evaluateAll((items) =>
-      items.map((item) => {
-        const { top, bottom, left } = item.getBoundingClientRect()
-        return { top, bottom, left, opacity: getComputedStyle(item).opacity }
-      }),
-    )
-    expect(boxes.length).toBeGreaterThan(1)
+/** Whether something is where the page laid it out, at its own size and in focus. */
+const unmoved = async (part: Locator) => {
+  for (const property of ['transform', 'translate', 'scale', 'filter'])
+    await expect(part, property).toHaveCSS(property, 'none')
+}
 
-    // Every event shows at once, each below the one before, all to the right of the rail.
-    const rail = (await page.locator('main svg[aria-hidden="true"]').first().boundingBox())!
-    boxes.forEach(({ top, left, opacity }, index) => {
-      expect(opacity).toBe('1')
-      expect(left).toBeGreaterThanOrEqual(rail.x + rail.width)
-      if (index) expect(top).toBeGreaterThanOrEqual(boxes[index - 1]!.bottom)
-    })
+test.describe('with reduced motion', () => {
+  test('the timeline shows one event at a time and only fades between them', async ({
+    page,
+    visit,
+    scroll,
+  }) => {
+    await visit('/about')
+    const [first, second] = [timelineEntries(page).nth(0), timelineEntries(page).nth(1)]
+    // An event too long for the screen still turns the page into a plain list, by design.
+    test.skip((await page.locator('[data-list]').count()) > 0, 'The page is a list on this screen')
+    await expect(first).toHaveCSS('opacity', '1')
+    await expect(second).toHaveCSS('opacity', '0')
+
+    for (let moves = 0; moves < 20 && !(await second.getAttribute('data-current')); moves++)
+      await scroll(0.5)
+    await expect(second).toHaveCSS('opacity', '1')
+    await expect(first).toHaveCSS('opacity', '0')
+    // Neither the event that left nor the one that arrived moved, shrank or blurred.
+    for (const entry of [first, second]) await unmoved(entry)
   })
 
   test('the map is a still picture of the finished route', async ({ page, visit, scroll }) => {
@@ -63,8 +72,7 @@ test.describe('with reduced motion', () => {
     await toggle.click()
     await expect(back).toHaveCSS('opacity', '1')
     await expect(front).toHaveCSS('opacity', '0')
-    for (const part of [back, front, back.locator('..')])
-      await expect(part).toHaveCSS('transform', 'none')
+    for (const part of [back, front, back.locator('..')]) await unmoved(part)
     // The link on the back still works.
     await card.locator('a').click()
     await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+$/)

@@ -45,9 +45,9 @@ function drawRoute(map: SVGSVGElement, route: Route, p?: number) {
 }
 
 /**
- * The scroll-driven timeline. Where there is room and motion is welcome, the events take
- * turns on a stage that stays put while the page scrolls (the stylesheet decides). Otherwise
- * they are a plain list. Either way the rail fills its nodes as the events are reached.
+ * The scroll-driven timeline. Where there is room, the events take turns on a stage that
+ * stays put while the page scrolls (the stylesheet decides). Otherwise they are a plain list.
+ * Either way the rail fills its nodes as the events are reached.
  */
 export function Timeline({ nodes, entries }: Props) {
   const root = useRef<HTMLDivElement>(null)
@@ -56,9 +56,14 @@ export function Timeline({ nodes, entries }: Props) {
   const node = entries[current]?.node ?? -1
 
   useEffect(() => {
-    const items = [...root.current!.querySelectorAll<HTMLElement>(`.${styles.entry}`)]
-    const steps = [...root.current!.querySelector(`.${styles.steps}`)!.children] as HTMLElement[]
+    // Held here, not read from the ref each frame: when the page changes, React empties the
+    // ref before it runs this effect's clean-up, and a frame can fall in between.
+    const timeline = root.current!
+    const items = [...timeline.querySelectorAll<HTMLElement>(`.${styles.entry}`)]
+    const steps = [...timeline.querySelector(`.${styles.steps}`)!.children] as HTMLElement[]
     const drawn = new Map<number, number | undefined>()
+    // A visitor who asks for less motion gets the finished map, not the flight.
+    const still = matchMedia('(prefers-reduced-motion: reduce)')
     let pending = 0
 
     const update = () => {
@@ -66,7 +71,7 @@ export function Timeline({ nodes, entries }: Props) {
       // An event taller than the screen cannot share the stage, so the page becomes a list.
       // The stylesheet reads this, and the measurements below then see the layout it chose.
       const room = window.innerHeight - document.querySelector('header')!.offsetHeight - 24
-      root.current!.toggleAttribute(
+      timeline.toggleAttribute(
         'data-list',
         items.some((item) => item.offsetHeight > room),
       )
@@ -90,7 +95,10 @@ export function Timeline({ nodes, entries }: Props) {
       entries.forEach(({ route }, index) => {
         if (!route) return
         const through = -tops[index]! / steps[index]!.offsetHeight
-        const p = staged ? Math.min(1, Math.max(0, (through - HOLD) / (1 - 2 * HOLD))) : undefined
+        const p =
+          staged && !still.matches
+            ? Math.min(1, Math.max(0, (through - HOLD) / (1 - 2 * HOLD)))
+            : undefined
         if (drawn.has(index) && drawn.get(index) === p) return
         drawn.set(index, p)
         drawRoute(items[index]!.querySelector('[data-map]')!, route, p)
@@ -150,7 +158,12 @@ export function Timeline({ nodes, entries }: Props) {
       </svg>
       <ol className={styles.stage} onFocus={onFocus}>
         {entries.map(({ id, body }, index) => (
-          <li key={id} className={styles.entry} data-current={index === current || undefined}>
+          <li
+            key={id}
+            className={styles.entry}
+            data-current={index === current || undefined}
+            data-past={index < current || undefined}
+          >
             {body}
           </li>
         ))}
