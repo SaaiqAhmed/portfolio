@@ -135,7 +135,7 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
     'aria-invalid': errors[name] ? true : undefined,
     'aria-describedby': errors[name] ? `${name}-error` : undefined,
     className:
-      'w-full rounded-chip border border-mute bg-surface px-4 py-3 transition-colors duration-(--duration-quick) hover:border-ink aria-invalid:border-band-2',
+      'w-full rounded-chip border border-mute bg-surface px-4 py-3 transition-colors duration-(--duration-quick) hover:border-accent aria-invalid:border-band-2',
   })
   const error = (name: keyof ContactErrors) =>
     errors[name] && (

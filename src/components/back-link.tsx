@@ -32,7 +32,7 @@ export function BackLink() {
         event.preventDefault()
         window.history.back()
       }}
-      className="-ml-3 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-small font-semibold text-mute transition-colors duration-(--duration-quick) hover:text-ink"
+      className="-ml-3 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-small font-semibold text-mute transition-colors duration-(--duration-quick) hover:text-accent"
     >
       <Icon name="arrow-left" className="size-4" />
       <span>

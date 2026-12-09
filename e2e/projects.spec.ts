@@ -93,9 +93,9 @@ test.describe('the project list', () => {
     await visit('/projects')
     const [inUse, other] = [layout(page, 'Grid'), layout(page, 'List')]
     await expect(inUse).toHaveCSS('background-color', await colour(page, 'ink'))
-    await expect(other).toHaveCSS('background-color', await colour(page, 'line'))
-    // Filled discs, not outlines.
-    for (const button of [inUse, other]) await expect(button).toHaveCSS('border-top-width', '0px')
+    // The other is an outline, like the site's other outlined buttons.
+    await expect(other).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(other).toHaveCSS('border-top-width', '1px')
 
     test.skip(isMobile, 'A touch screen has no pointer to hover with')
     await other.hover()

@@ -125,3 +125,23 @@ test('the résumé downloads as a file', async ({ page, visit }) => {
   await page.getByRole('link', { name: 'Download résumé' }).click()
   expect((await download).suggestedFilename()).toMatch(/\.(docx|pdf)$/)
 })
+
+test('everything that answers the pointer turns purple under it', async ({
+  page,
+  visit,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A touch screen has no pointer to hover with')
+  await visit('/')
+  const accent = await colour(page, 'accent')
+  const about = await navLink(page, 'About Me')
+  await about.hover()
+  await expect(about).toHaveCSS('color', accent)
+  // Outlined buttons fill with it, as the filled ones do.
+  for (const name of ['Download résumé', 'All projects']) {
+    const button = page.getByRole('link', { name })
+    await settleOn(button)
+    await button.hover()
+    await expect(button, name).toHaveCSS('background-color', accent)
+  }
+})

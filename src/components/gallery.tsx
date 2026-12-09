@@ -51,7 +51,7 @@ export function Gallery({ label, slides }: { label: string; slides: Slide[] }) {
           const row = event.currentTarget
           setCurrent(Math.round(row.scrollLeft / row.clientWidth))
         }}
-        className="scroll-row aspect-[16/10] snap-x snap-mandatory rounded-card bg-surface motion-safe:scroll-smooth"
+        className="scroll-row aspect-[16/10] snap-x snap-mandatory rounded-card bg-surface scroll-smooth"
       >
         {slides.map(({ picture }, index) => (
           <div
@@ -72,7 +72,7 @@ export function Gallery({ label, slides }: { label: string; slides: Slide[] }) {
         <div className="mt-3 flex items-center gap-3">
           <ul
             ref={thumbnails}
-            className="scroll-row relative min-w-0 flex-1 gap-3 p-1 motion-safe:scroll-smooth"
+            className="scroll-row relative min-w-0 flex-1 gap-3 p-1 scroll-smooth"
           >
             {slides.map(({ alt, thumbnail }, index) => (
               <li key={index} className="shrink-0">
@@ -81,7 +81,7 @@ export function Gallery({ label, slides }: { label: string; slides: Slide[] }) {
                   aria-label={`Show picture ${index + 1}: ${alt}`}
                   aria-current={index === current}
                   onClick={() => show(index)}
-                  className="block aspect-[16/10] w-20 overflow-hidden rounded-chip opacity-60 outline-offset-2 transition-opacity duration-(--duration-quick) hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:outline-2 aria-[current=true]:outline-ink sm:w-24"
+                  className="block aspect-[16/10] w-20 overflow-hidden rounded-chip opacity-60 outline-offset-2 transition-[opacity,outline-color] duration-(--duration-quick) hover:opacity-100 hover:outline-2 hover:outline-accent aria-[current=true]:opacity-100 aria-[current=true]:outline-2 aria-[current=true]:outline-ink sm:w-24"
                 >
                   {thumbnail}
                 </button>

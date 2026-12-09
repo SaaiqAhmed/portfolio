@@ -40,7 +40,7 @@ export function Nav({ name }: { name: string }) {
           aria-current={current(href)}
           // The menu lives in the layout, so it would stay open across a page change.
           onClick={() => menu.current?.hidePopover()}
-          className={`${linkClass} decoration-accent decoration-2 underline-offset-8 transition-colors duration-(--duration-quick) hover:text-ink aria-[current]:text-ink aria-[current]:underline`}
+          className={`${linkClass} decoration-accent decoration-2 underline-offset-8 transition-colors duration-(--duration-quick) hover:text-accent aria-[current]:text-ink aria-[current]:underline aria-[current]:hover:text-accent`}
         >
           {label}
         </Link>
@@ -51,7 +51,10 @@ export function Nav({ name }: { name: string }) {
     <header className="bar grain fixed inset-x-0 top-0 z-10 h-nav">
       {/* The same column as the page below, so the name sits on the content's left edge. */}
       <div className="mx-auto flex h-full max-w-page items-center justify-between px-gutter">
-        <Link href="/" className="display text-[1.0625rem]">
+        <Link
+          href="/"
+          className="display text-[1.0625rem] transition-colors duration-(--duration-quick) hover:text-accent"
+        >
           {name}
         </Link>
         <nav aria-label="Main">
@@ -60,7 +63,7 @@ export function Nav({ name }: { name: string }) {
           <button
             type="button"
             popoverTarget="menu"
-            className="-mr-3 px-3 py-2 text-small font-bold sm:hidden"
+            className="-mr-3 px-3 py-2 text-small font-bold transition-colors duration-(--duration-quick) hover:text-accent sm:hidden"
           >
             Menu
           </button>

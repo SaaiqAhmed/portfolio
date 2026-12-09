@@ -77,7 +77,9 @@
 .link {
   text-decoration: underline 2px transparent;
   text-underline-offset: 0.2em;
-  transition: text-decoration-color var(--duration-quick) var(--ease-out);
+  transition:
+    color var(--duration-quick) var(--ease-out),
+    text-decoration-color var(--duration-quick) var(--ease-out);
 
   &::after {
     content: '';
@@ -96,6 +98,7 @@
 }
 
 .tile:hover .link {
+  color: var(--color-accent);
   text-decoration-color: var(--color-accent);
 }
 
