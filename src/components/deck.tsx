@@ -56,8 +56,8 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
       // Both ends of every move are written out. The timelines are measured again whenever the
       // slides change height, and a move that took its start from the page would then start
       // from wherever the slide was left: a slide left faded would stay faded when the page
-      // came back to it.
-      const leave = { immediateRender: false }
+      // came back to it. A leaving move waits for its turn (`immediateRender: false`) instead
+      // of drawing its start at once over the arriving one.
       timeline
         .fromTo(
           pins,
@@ -69,7 +69,7 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
           pins,
           { opacity: 1, y: 0 },
           {
-            ...leave,
+            immediateRender: false,
             opacity: 0,
             y: () => -rise(),
             duration: 0.35,
@@ -89,7 +89,7 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
           .fromTo(
             halo,
             { opacity: 1, scale: 1 },
-            { ...leave, opacity: 0, scale: 1.3, duration: 0.6, ease: 'power1.in' },
+            { immediateRender: false, opacity: 0, scale: 1.3, duration: 0.6, ease: 'power1.in' },
             1,
           )
       // The grain grows stronger towards the middle of the move, on both slides alike.

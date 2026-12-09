@@ -91,17 +91,18 @@
 }
 
 /* Where each one is, how long it takes to shine and fade, and where in that it starts. Kept
-   away from the middle of the screen, where the title and the art are. */
+   away from the middle of the screen, where the title and the art are. Heights are in screens
+   (`lvh`), so they stay put however tall the sky is. */
 .star:nth-child(2) {
   --x: 6%;
-  --y: 19%;
+  --y: 25lvh;
   --period: 5.3s;
   --delay: -1.2s;
 }
 
 .star:nth-child(3) {
   --x: 17%;
-  --y: 65%;
+  --y: 85lvh;
   --period: 6.1s;
   --delay: -4.4s;
   --tone: var(--color-band-4);
@@ -109,7 +110,7 @@
 
 .star:nth-child(4) {
   --x: 29%;
-  --y: 8%;
+  --y: 10lvh;
   --period: 7.4s;
   --delay: -2.9s;
   --size: 2px;
@@ -117,14 +118,14 @@
 
 .star:nth-child(5) {
   --x: 37%;
-  --y: 76%;
+  --y: 99lvh;
   --period: 4.7s;
   --delay: -0.6s;
 }
 
 .star:nth-child(6) {
   --x: 61%;
-  --y: 12%;
+  --y: 16lvh;
   --period: 8.2s;
   --delay: -5.1s;
   --tone: var(--color-band-3);
@@ -132,7 +133,7 @@
 
 .star:nth-child(7) {
   --x: 73%;
-  --y: 59%;
+  --y: 77lvh;
   --period: 5.9s;
   --delay: -3.3s;
   --size: 2px;
@@ -140,14 +141,14 @@
 
 .star:nth-child(8) {
   --x: 86%;
-  --y: 27%;
+  --y: 35lvh;
   --period: 6.7s;
   --delay: -1.8s;
 }
 
 .star:nth-child(9) {
   --x: 94%;
-  --y: 72%;
+  --y: 94lvh;
   --period: 7.9s;
   --delay: -6.2s;
   --tone: var(--color-band-4);
@@ -155,7 +156,7 @@
 
 .star:nth-child(10) {
   --x: 11%;
-  --y: 44%;
+  --y: 57lvh;
   --period: 5.1s;
   --delay: -2.2s;
   --size: 2px;
@@ -163,14 +164,14 @@
 
 .star:nth-child(11) {
   --x: 50%;
-  --y: 83%;
+  --y: 108lvh;
   --period: 6.4s;
   --delay: -4.8s;
 }
 
 .star:nth-child(12) {
   --x: 81%;
-  --y: 6%;
+  --y: 8lvh;
   --period: 8.8s;
   --delay: -0.9s;
   --size: 2px;
@@ -178,7 +179,7 @@
 
 .star:nth-child(13) {
   --x: 46%;
-  --y: 3%;
+  --y: 4lvh;
   --period: 4.9s;
   --delay: -3.7s;
   --tone: var(--color-band-3);
