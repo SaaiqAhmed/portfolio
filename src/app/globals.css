@@ -115,25 +115,6 @@
 }
 
 @layer components {
-  /* The navigation bar's backing: absent at the top of a page, faded in once it has scrolled.
-     It is a flat tint, not a backdrop blur, because content moves beneath it on every frame. */
-  .bar {
-    &::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      border-bottom: 1px solid var(--color-line);
-      background: color-mix(in srgb, var(--color-void) 92%, transparent);
-      opacity: 0;
-      transition: opacity var(--duration-base) var(--ease-out);
-    }
-
-    &[data-scrolled]::before {
-      opacity: 1;
-    }
-  }
-
   /* The narrow-screen menu fades in and out. `allow-discrete` lets `display` and the top
      layer wait for the fade; browsers without it simply show and hide the menu at once. */
   .menu {
@@ -232,6 +213,29 @@
       }
     }
   }
+}
+
+/* The navigation bar has no panel. On a page that scrolls beneath it, a strip of the page's
+   own black and grain covers whatever passes under the links and fades to nothing at its
+   lower edge, so content dissolves into the texture instead of meeting a border. The home
+   page has none: its slides rest below the bar, and its art must show through. */
+.bar::before,
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -2rem;
+  z-index: -1;
+  mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
+  pointer-events: none;
+}
+
+.bar::before {
+  background: var(--color-void);
+}
+
+html:has(.deck) .bar::before,
+html:has(.deck) .bar::after {
+  display: none;
 }
 
 /* Moving between pages is a short cross-fade of the page content (the browser's default for a

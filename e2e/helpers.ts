@@ -42,9 +42,12 @@ export async function settleOn(target: Locator) {
 /** A link in the bar at the top. On a phone the links are in a menu, which this opens. */
 export async function navLink(page: Page, name: string) {
   const nav = page.getByRole('navigation', { name: 'Main' })
-  const link = nav.getByRole('link', { name, exact: true })
-  if (!(await link.isVisible())) await nav.getByRole('button', { name: 'Menu' }).click()
-  return link
+  const menu = nav.getByRole('button', { name: 'Menu' })
+  // Asked of the menu and not of the link: a menu that is closing still shows its links for
+  // the moment it takes to fade.
+  const closed = () => nav.locator('[popover]').evaluate((panel) => !panel.matches(':popover-open'))
+  if ((await menu.isVisible()) && (await closed())) await menu.click()
+  return nav.getByRole('link', { name, exact: true })
 }
 
 /** The timeline's entries on the About page: its events and its map. */

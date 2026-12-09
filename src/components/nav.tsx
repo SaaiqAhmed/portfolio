@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const links = [
   { href: '/about', label: 'About Me' },
@@ -10,19 +10,8 @@ const links = [
   { href: '/#contact', label: 'Contact' },
 ]
 
-function onScroll(notify: () => void) {
-  window.addEventListener('scroll', notify, { passive: true })
-  return () => window.removeEventListener('scroll', notify)
-}
-
 export function Nav({ name }: { name: string }) {
   const pathname = usePathname()
-  // Re-renders only when the page crosses the threshold, not on every scroll event.
-  const scrolled = useSyncExternalStore(
-    onScroll,
-    () => window.scrollY > 8,
-    () => false,
-  )
   const menu = useRef<HTMLDivElement>(null)
 
   // Contact is a section of the home page, not a page. It is current while that section
@@ -59,19 +48,19 @@ export function Nav({ name }: { name: string }) {
     ))
 
   return (
-    <header data-scrolled={scrolled || undefined} className="bar fixed inset-x-0 top-0 z-10 h-nav">
+    <header className="bar grain fixed inset-x-0 top-0 z-10 h-nav">
       {/* The same column as the page below, so the name sits on the content's left edge. */}
       <div className="mx-auto flex h-full max-w-page items-center justify-between px-gutter">
         <Link href="/" className="display text-[1.0625rem]">
           {name}
         </Link>
         <nav aria-label="Main">
-          <ul className="hidden gap-9 text-small sm:flex">{items('text-mute')}</ul>
+          <ul className="hidden gap-9 text-small font-bold sm:flex">{items('text-mute')}</ul>
           {/* The popover API supplies Escape, click-away, focus return and the expanded state. */}
           <button
             type="button"
             popoverTarget="menu"
-            className="-mr-3 px-3 py-2 text-small font-medium sm:hidden"
+            className="-mr-3 px-3 py-2 text-small font-bold sm:hidden"
           >
             Menu
           </button>

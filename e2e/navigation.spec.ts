@@ -1,4 +1,4 @@
-import { expect, navLink, PAGES, PROJECT, settleOn, test } from './helpers'
+import { colour, expect, navLink, PAGES, PROJECT, settleOn, test } from './helpers'
 
 test.describe('the bar at the top', () => {
   for (const path of PAGES) {
@@ -21,6 +21,39 @@ test.describe('the bar at the top', () => {
     await (await navLink(page, 'Contact')).click()
     await expect(await navLink(page, 'Contact')).toHaveAttribute('aria-current', 'location')
     await expect(await navLink(page, 'Projects')).not.toHaveAttribute('aria-current')
+  })
+
+  test('has no panel, and hides what scrolls beneath it on every page but the home page', async ({
+    page,
+    visit,
+  }) => {
+    const bar = page.getByRole('banner')
+    /** The strip behind the links: the page's own black, fading out below the bar. */
+    const strip = () =>
+      bar.evaluate((header) => {
+        const { display, backgroundColor, maskImage, webkitMaskImage } = getComputedStyle(
+          header,
+          '::before',
+        )
+        return { shown: display !== 'none', backgroundColor, fades: maskImage || webkitMaskImage }
+      })
+
+    for (const path of ['/projects', '/about']) {
+      await visit(path)
+      expect(await strip(), path).toEqual({
+        shown: true,
+        backgroundColor: await colour(page, 'void'),
+        fades: expect.stringContaining('gradient'),
+      })
+      // The bar itself is never filled in or ruled off.
+      await expect(bar).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      await expect(bar).toHaveCSS('border-bottom-width', '0px')
+    }
+
+    // The home page's sections rest below the bar, and its art shows through.
+    await visit('/')
+    expect((await strip()).shown).toBe(false)
+    await expect(bar).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   })
 
   test('changes page without loading the site again', async ({ page, visit }) => {
