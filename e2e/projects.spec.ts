@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { atRest, expect, PROJECT, test } from './helpers'
+import { atRest, colour, expect, PROJECT, test } from './helpers'
 
 const tiles = (page: Page) => page.locator('main article')
 const names = (page: Page) => tiles(page).getByRole('heading').allInnerTexts()
@@ -83,6 +83,23 @@ test.describe('the project list', () => {
     await layout(page, 'Grid').click()
     await expect(layout(page, 'Grid')).toHaveAttribute('aria-pressed', 'true')
     expect((await first.boundingBox())!.height).toBe(card.height)
+  })
+
+  test('fills in its layout switch: the one in use, and the other under the pointer', async ({
+    page,
+    visit,
+    isMobile,
+  }) => {
+    await visit('/projects')
+    const [inUse, other] = [layout(page, 'Grid'), layout(page, 'List')]
+    await expect(inUse).toHaveCSS('background-color', await colour(page, 'ink'))
+    await expect(other).toHaveCSS('background-color', await colour(page, 'line'))
+    // Filled discs, not outlines.
+    for (const button of [inUse, other]) await expect(button).toHaveCSS('border-top-width', '0px')
+
+    test.skip(isMobile, 'A touch screen has no pointer to hover with')
+    await other.hover()
+    await expect(other).toHaveCSS('background-color', await colour(page, 'accent'))
   })
 
   test('opens a shared address exactly as it was shared', async ({ page, visit, context }) => {

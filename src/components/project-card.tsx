@@ -5,6 +5,11 @@ import { Icon } from './icons'
 import { Picture } from './picture'
 import { TechList } from './tech-icon'
 
+// The mark in a card's corner that says it turns over. It is drawn like an icon button, and
+// answers the pointer or the keyboard wherever on the card they are.
+const mark =
+  'size-9 rounded-full bg-ink p-2 text-void transition-colors duration-(--duration-quick) group-hover:bg-accent group-has-[:focus-visible]:bg-accent'
+
 /** A project on the home page: its image and name on the front, the details on the back. */
 export function ProjectCard({ project }: { project: Project }) {
   const { slug, title, summary, tech, cover } = project
@@ -26,7 +31,7 @@ export function ProjectCard({ project }: { project: Project }) {
             <p aria-hidden="true" className="display text-h3">
               {title}
             </p>
-            <Icon name="plus" className="size-9 rounded-full bg-ink p-2 text-void" />
+            <Icon name="plus" className={mark} />
           </div>
         </div>
       }
@@ -43,7 +48,7 @@ export function ProjectCard({ project }: { project: Project }) {
             <Button href={`/projects/${slug}`}>
               View project<span className="sr-only">: {title}</span>
             </Button>
-            <Icon name="plus" className="size-9 rotate-45 rounded-full border border-mute p-2" />
+            <Icon name="plus" className={`${mark} rotate-45`} />
           </div>
         </div>
       }

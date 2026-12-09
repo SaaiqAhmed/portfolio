@@ -54,6 +54,16 @@ export const timelineEntries = (page: Page) => page.locator('main ol > li')
 export const featuredCards = (page: Page) =>
   page.getByRole('list', { name: 'Featured projects' }).locator('> li')
 
+/** One of the site's colours, written the way the browser reports a colour it has drawn. */
+export const colour = (page: Page, name: 'void' | 'ink' | 'accent' | 'line') =>
+  page.evaluate((token) => {
+    const probe = document.body.appendChild(document.createElement('i'))
+    probe.style.color = `var(--color-${token})`
+    const drawn = getComputedStyle(probe).color
+    probe.remove()
+    return drawn
+  }, name)
+
 /** Whether the page has been scrolled as far down as it goes. */
 export const atEnd = (page: Page) =>
   page.evaluate(

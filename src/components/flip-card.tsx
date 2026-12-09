@@ -45,7 +45,8 @@ export function FlipCard({
   }, [flipped, setFlippedId])
 
   return (
-    <div className={styles.card} data-flipped={flipped || undefined}>
+    // `group` lets whatever is on a face answer the pointer or the keyboard anywhere on the card.
+    <div className={`${styles.card} group`} data-flipped={flipped || undefined}>
       <button
         ref={toggle}
         type="button"
