@@ -18,6 +18,15 @@ test.use({ reducedMotion: 'reduce' })
 const top = (section: Locator) =>
   section.evaluate((element) => Math.round(element.getBoundingClientRect().top))
 
+/** How much of something shows, counting everything it sits inside. */
+const showing = (part: Locator) =>
+  part.evaluate((element) => {
+    let opacity = 1
+    for (let node: Element | null = element; node; node = node.parentElement)
+      opacity *= Number(getComputedStyle(node).opacity)
+    return opacity
+  })
+
 const row = (page: Page) => page.getByRole('list', { name: 'Featured projects' })
 /** What scrolls: the wheel turns as this row of resting places moves under the cards. */
 const track = (page: Page) => row(page).locator('..')
@@ -50,14 +59,6 @@ test.describe('the sections of the home page', () => {
     await visit('/')
     const title = page.getByRole('heading', { level: 1 })
     const next = page.locator('main > section').nth(1).getByRole('heading')
-    /** How much of something shows, counting everything it sits inside. */
-    const showing = (part: Locator) =>
-      part.evaluate((element) => {
-        let opacity = 1
-        for (let node: Element | null = element; node; node = node.parentElement)
-          opacity *= Number(getComputedStyle(node).opacity)
-        return opacity
-      })
     const place = async () => Math.round((await title.boundingBox())!.y)
     /** Stops the page part of the way down. Snapping is off, or it could not rest there. */
     const stopAt = (screens: number) =>
@@ -81,6 +82,20 @@ test.describe('the sections of the home page', () => {
     await stopAt(0)
     await expect.poll(() => showing(title)).toBe(1)
     await expect.poll(place).toBe(start)
+  })
+
+  test('return after the screen changes height, as a phone toolbar makes it', async ({
+    page,
+    visit,
+  }) => {
+    await visit('/')
+    const title = page.getByRole('heading', { level: 1 })
+    await settleOn(page.locator('main > section').nth(2).getByRole('heading').first())
+    expect(await showing(title)).toBe(0)
+    const size = page.viewportSize()!
+    await page.setViewportSize({ ...size, height: size.height + 80 })
+    await settleOn(title)
+    expect(await showing(title)).toBe(1)
   })
 
   test('show whatever the keyboard reaches, on a section that has settled', async ({

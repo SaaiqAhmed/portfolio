@@ -57,6 +57,11 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
       const halo = slide.querySelector('.halo')
       const grain = slide.querySelector('.grain')
       const timeline = gsap.timeline({ paused: true })
+      // Both ends of every move are written out. The timelines are measured again whenever the
+      // slides change height, and a move that took its start from the page would then start
+      // from wherever the slide was left: a slide left faded would stay faded when the page
+      // came back to it.
+      const leave = { immediateRender: false }
       timeline
         .fromTo(
           pins,
@@ -64,9 +69,17 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
           { opacity: 1, y: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out' },
           0.3,
         )
-        .to(
+        .fromTo(
           pins,
-          { opacity: 0, y: () => -rise(), duration: 0.35, stagger: 0.05, ease: 'power2.in' },
+          { opacity: 1, y: 0 },
+          {
+            ...leave,
+            opacity: 0,
+            y: () => -rise(),
+            duration: 0.35,
+            stagger: 0.05,
+            ease: 'power2.in',
+          },
           1,
         )
       if (halo)
@@ -77,7 +90,12 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
             { opacity: 1, scale: 1, duration: 0.7, ease: 'power2.out' },
             0.2,
           )
-          .to(halo, { opacity: 0, scale: 1.3, duration: 0.6, ease: 'power1.in' }, 1)
+          .fromTo(
+            halo,
+            { opacity: 1, scale: 1 },
+            { ...leave, opacity: 0, scale: 1.3, duration: 0.6, ease: 'power1.in' },
+            1,
+          )
       // The grain grows stronger towards the middle of the move, on both slides alike.
       if (grain)
         timeline.fromTo(
