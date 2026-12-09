@@ -134,7 +134,7 @@ export default async function StyleguidePage() {
 
       <Section
         title="Motion"
-        intro="Only position and opacity are animated, which keeps scrolling smooth on phones. Point at a row, or tab to it, to play it. Visitors who ask for reduced motion get the end state without the movement."
+        intro="Mostly position and opacity are animated, which keeps scrolling smooth on phones. Point at a row, or tab to it, to play it."
       >
         <ul className="grid max-w-2xl gap-6">
           {motion.map(([name, timing, use]) => (
@@ -144,7 +144,7 @@ export default async function StyleguidePage() {
                 <span className="ml-3 text-small text-mute">{use}</span>
                 <span className="mt-2 block rounded-full bg-surface p-1">
                   <span
-                    className={`block group-hover:translate-x-[calc(100%-1rem)] group-focus-visible:translate-x-[calc(100%-1rem)] motion-safe:transition-transform ${timing}`}
+                    className={`block group-hover:translate-x-[calc(100%-1rem)] group-focus-visible:translate-x-[calc(100%-1rem)] transition-transform ${timing}`}
                   >
                     <span className="block size-4 rounded-full bg-accent" />
                   </span>

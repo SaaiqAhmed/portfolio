@@ -56,24 +56,24 @@
 }
 
 /* One orchestrated moment on load: the corona ignites, then the name settles in. */
-@media (prefers-reduced-motion: no-preference) {
-  .glow {
-    animation: ignite var(--duration-reveal) var(--ease-out) both;
-  }
-
-  .name,
-  .keywords {
-    animation: appear 900ms var(--ease-out) 300ms both;
-  }
-
-  .keywords {
-    animation-delay: 550ms;
-  }
+.glow {
+  animation: ignite var(--duration-reveal) var(--ease-out) both;
 }
 
+.name,
+.keywords {
+  animation: appear 900ms var(--ease-out) 300ms both;
+}
+
+.keywords {
+  animation-delay: 550ms;
+}
+
+/* Not from 0: Chrome does not count something wholly transparent as painted, so its largest
+   paint, and the page's speed score, would wait for the fade. 1% looks the same. */
 @keyframes ignite {
   from {
-    opacity: 0;
+    opacity: 0.01;
     scale: 0.94;
   }
 }

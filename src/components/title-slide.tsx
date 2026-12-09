@@ -32,7 +32,7 @@ export function TitleSlide() {
   return (
     <section className={styles.slide} aria-labelledby="title">
       <div className={`${styles.backdrop} grain`} aria-hidden="true">
-        {/* `halo` and `pin` are what the page animates between slides (see globals.css). The
+        {/* `halo` and `pin` are what the page animates between slides (see deck.tsx). The
             art's own arrival on load is on the picture inside, so the two never compete. */}
         <div className={`${styles.art} halo`}>
           <Corona className={styles.glow} priority />

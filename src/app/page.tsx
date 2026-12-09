@@ -49,7 +49,7 @@ export default async function HomePage() {
                 it room under the bar, and the photo sits right of centre to balance it. The
                 largest size keeps the glow off the text once the page stops growing. */}
             <div className="relative left-[calc(var(--body)*0.11)] mx-auto mt-[calc(var(--body)*0.24)] mb-[calc(var(--body)*0.09)] size-(--body) [--body:min(60vw,30vh)] beside:[--body:min(29vw,46vh,32rem)]">
-              {/* `halo` and `pin` mark what the page animates between slides (see globals.css). */}
+              {/* `halo` and `pin` mark what the page animates between slides (see deck.tsx). */}
               <Corona className="halo absolute top-1/2 left-1/2 -z-2 size-[200%] max-w-none -translate-1/2" />
               <Picture
                 image={site.photo}

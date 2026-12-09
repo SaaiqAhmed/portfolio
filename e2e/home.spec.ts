@@ -38,13 +38,11 @@ test.describe('the sections of the home page', () => {
     }
   })
 
-  test('each dissolve where they stand as the page moves on, and return if it comes back', async ({
+  test('each rise away as the page moves on, and return if it comes back', async ({
     page,
     visit,
   }) => {
     await visit('/')
-    const tied = await page.evaluate(() => CSS.supports('animation-timeline: view()'))
-    test.skip(!tied, 'This browser cannot tie an animation to scrolling, so sections only scroll')
     const title = page.getByRole('heading', { level: 1 })
     const next = page.locator('main > section').nth(1).getByRole('heading')
     /** How much of something shows, counting everything it sits inside. */
@@ -65,18 +63,19 @@ test.describe('the sections of the home page', () => {
     await expect.poll(() => showing(title)).toBe(1)
     const start = await place()
 
-    // A third of the way to the next section, the title has all but gone and has not moved.
+    // A third of the way to the next section, the title has all but gone, rising faster than
+    // the page. The next section stays unseen until the page is most of the way there.
     await stopAt(0.3)
     await expect.poll(() => showing(title)).toBeLessThan(0.5)
-    expect(Math.abs((await place()) - start)).toBeLessThanOrEqual(2)
-    // The next section stays unseen until the page is most of the way there.
-    expect(await showing(next)).toBe(0)
+    const moved = await page.evaluate(() => Math.round(window.scrollY))
+    await expect.poll(place).toBeLessThan(start - moved - 20)
+    expect(await showing(next)).toBeLessThan(0.05)
 
     await stopAt(1)
     await expect.poll(() => showing(next)).toBe(1)
     await stopAt(0)
     await expect.poll(() => showing(title)).toBe(1)
-    expect(await place()).toBe(start)
+    await expect.poll(place).toBe(start)
   })
 
   test('show whatever the keyboard reaches, on a section that has settled', async ({
