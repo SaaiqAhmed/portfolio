@@ -65,19 +65,17 @@ the project starts with.
 | `npm run screens`   | Screenshots of every page at every size (run `preview` first)      |
 | `npm run brand`     | Redraws the icons and the share image (see [Pictures](#pictures))  |
 
-### If nothing moves
+### Motion
 
-The site follows each visitor's setting for reduced motion. With that setting on, things only
-fade: a card does not turn over, the wheel of projects is a flat strip, the sections of the home
-page do not glide, and the map is a still picture.
+Every visitor gets the full motion, even one whose device asks for less: the turning cards, the
+gliding sections and the map are much of what the site is for, so this is deliberate. Two
+libraries drive it. [GSAP](https://gsap.com) moves the home sections, the wheel's glide and the
+timeline; [anime.js](https://animejs.com) turns the cards over and flies the map's line from
+Perth to Melbourne. GSAP is free to use but not open source (its own "Standard" licence);
+anime.js is MIT. Each loads after the page has appeared, so a page never waits for either.
 
-So if you see no movement on your own machine, look at that setting first. On Windows it is
-**Settings > Accessibility > Visual effects > Animation effects**, which has to be on. To see
-either version without changing your system, open Chrome's developer tools and use
-**Rendering > Emulate CSS media feature prefers-reduced-motion**.
-
-The dissolve between the sections of the home page also needs a recent browser (Chrome or Edge
-115, Safari 26, Firefox 159). An older one scrolls from section to section without it.
+A browser that cannot draw in 3D cross-fades a card's faces instead of turning it, and lays the
+wheel out flat.
 
 ## Edit the content
 
