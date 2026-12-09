@@ -12,12 +12,14 @@ function seeded(seed: number) {
 
 const random = seeded(2003)
 // Faint points of light, drawn once. Most are white; a few take the palette's cyan and
-// periwinkle. The box is cropped to the screen's shape, so a phone shows fewer of them.
-const faint = Array.from({ length: 80 }, () => {
+// periwinkle. The box is cropped to the screen's shape, so a phone shows fewer of them. Its
+// height is in proportion to the sky's (see the stylesheet), so the stars keep the size and
+// spacing they were drawn at.
+const faint = Array.from({ length: 93 }, () => {
   const tint = random()
   return {
     x: (random() * 1600).toFixed(1),
-    y: (random() * 1000).toFixed(1),
+    y: (random() * 1160).toFixed(1),
     r: (0.5 + random() ** 3 * 1.1).toFixed(2),
     opacity: (0.18 + random() * 0.5).toFixed(2),
     tint: tint < 0.12 ? styles.periwinkle : tint < 0.27 ? styles.cyan : undefined,
@@ -35,7 +37,7 @@ const SHINING = 12
 export function Stars() {
   return (
     <div className={styles.sky} aria-hidden="true">
-      <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+      <svg viewBox="0 0 1600 1160" preserveAspectRatio="xMidYMid slice">
         {faint.map(({ x, y, r, opacity, tint }, index) => (
           <circle key={index} cx={x} cy={y} r={r} opacity={opacity} className={tint} />
         ))}

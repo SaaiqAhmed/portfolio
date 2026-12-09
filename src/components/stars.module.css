@@ -7,6 +7,7 @@
   position: fixed;
   inset: 0 0 auto;
   z-index: -1;
+  /* The drawing in stars.tsx is shaped for this height. */
   height: 130lvh;
   overflow: hidden;
   pointer-events: none;
