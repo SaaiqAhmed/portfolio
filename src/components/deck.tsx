@@ -120,20 +120,22 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
       })
     })
   }
-  const onResize = () => {
+  // Slides change height with the window, and also without it: as the font arrives, or as the
+  // contact form shows its errors. Either way the slides ease to their new places.
+  const resized = new ResizeObserver(() => {
     measure()
-    now()
-  }
+    onScroll()
+  })
 
   measure()
   now()
   addEventListener('scroll', onScroll, { passive: true })
-  addEventListener('resize', onResize)
+  resized.observe(deck)
   return {
     undo: () => {
       cancelAnimationFrame(frame)
       removeEventListener('scroll', onScroll)
-      removeEventListener('resize', onResize)
+      resized.disconnect()
       follow.forEach((set) => set.tween.kill())
       context.revert()
       sky?.style.removeProperty('translate')
