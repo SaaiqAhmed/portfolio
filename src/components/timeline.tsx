@@ -65,6 +65,8 @@ function flight(anime: Anime, map: SVGSVGElement, route: Route) {
   const [, , from, to] = map.children
   const shown = { p: 0 }
   let arrived = map.hasAttribute('data-arrived')
+  // Showing the finished picture, which the flight must not draw over.
+  let whole = false
   const ring = from!.lastElementChild as SVGElement
   const waiting = animate(ring, {
     r: [5, 22],
@@ -78,6 +80,7 @@ function flight(anime: Anime, map: SVGSVGElement, route: Route) {
     p: 600,
     ease: 'out(3)',
     onRender: () => {
+      if (whole) return
       drawRoute(map, route, shown.p)
       const landed = map.hasAttribute('data-arrived')
       if (landed && !arrived) {
@@ -104,11 +107,14 @@ function flight(anime: Anime, map: SVGSVGElement, route: Route) {
     /** Flies to `p`, or puts the flight there at once. Without `p`, the finished picture. */
     go(p: number | undefined, current: boolean, now = false) {
       if (p === undefined) {
-        stopWaiting()
-        follow.p!(1, 0)
-        drawRoute(map, route)
+        if (!whole) {
+          whole = true
+          stopWaiting()
+          drawRoute(map, route)
+        }
         return
       }
+      whole = false
       if (current && p < 0.01) waiting.play()
       else stopWaiting()
       follow.p!(p, now ? 0 : 600)
@@ -243,7 +249,8 @@ export function Timeline({ nodes, entries }: Props) {
             year: to,
             duration: 0.8,
             ease: 'power2.out',
-            onUpdate: () => void (year.textContent = String(Math.round(count.year))),
+            // The text node itself, so that React keeps the one it made.
+            onUpdate: () => void (year.firstChild!.nodeValue = String(Math.round(count.year))),
           },
           0.12,
         )
@@ -256,7 +263,7 @@ export function Timeline({ nodes, entries }: Props) {
         )
       undo = () => {
         staging.progress(1).kill()
-        if (year && to) year.textContent = String(to)
+        if (year && to) year.firstChild!.nodeValue = String(to)
       }
     })
     return () => {
