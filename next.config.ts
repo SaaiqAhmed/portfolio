@@ -2,7 +2,7 @@ import { networkInterfaces } from 'node:os'
 import type { NextConfig } from 'next'
 
 /** This computer's own addresses on a private network, written out in full. */
-const PRIVATE = /^(10.|192.168.|172.(1[6-9]|2d|3[01]).)/
+const PRIVATE = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/
 const lan = Object.values(networkInterfaces())
   .flat()
   .filter((face) => face?.family === 'IPv4' && PRIVATE.test(face.address))
