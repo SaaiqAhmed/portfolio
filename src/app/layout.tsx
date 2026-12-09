@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { site } from '@content/site'
 import { Nav } from '@/components/nav'
+import { Stars } from '@/components/stars'
 import './globals.css'
 
 const archivo = localFont({
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={archivo.variable}>
       <body>
+        <Stars />
         <Nav name={site.name} />
         {children}
       </body>
