@@ -1,0 +1,185 @@
+/* The About page: a rail of dated nodes on the left, and the events of a life beside it. */
+
+.timeline {
+  --rail: 3.75rem;
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+
+  @media (min-width: 48rem) {
+    --rail: 8rem;
+  }
+}
+
+/* The rail fills the screen below the bar and stays there while the page scrolls. */
+.rail {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: var(--spacing-nav);
+  width: 100%;
+  height: calc(100svh - var(--spacing-nav));
+  /* The current node grows a little past the rail's left edge. */
+  overflow: visible;
+}
+
+.line {
+  fill: var(--color-line);
+}
+
+/* The part of the line already travelled. It grows from the top; the script sets how far. */
+.reached {
+  fill: var(--color-ink);
+  transform: scaleY(0);
+  transform-origin: 0 4%;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+/* A ring the node sends out as its event arrives on the stage (see Timeline). */
+.pulse {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.5px;
+  opacity: 0;
+}
+
+/* A node is an outline until its event is reached. The fill then stays. */
+.ring {
+  fill: var(--color-void);
+  stroke: var(--color-mute);
+  stroke-width: 1.5px;
+}
+
+.dot {
+  fill: var(--color-ink);
+}
+
+.year {
+  fill: var(--color-ink);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  @media (min-width: 48rem) {
+    font-size: var(--text-small);
+  }
+}
+
+.dot,
+.year {
+  opacity: 0;
+}
+
+.year {
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.node[data-reached] .dot,
+.node[data-current] .year {
+  opacity: 1;
+}
+
+/* The current node swells. */
+.ring,
+.dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-spring);
+}
+
+.node[data-current] :is(.ring, .dot) {
+  transform: scale(1.25);
+}
+
+.stage,
+.steps {
+  grid-area: 1 / 2;
+}
+
+/* By default the events are a plain list, one after another. That is what a visitor gets who
+   has no JavaScript, and what any screen too short to hold a whole event falls back to. */
+.stage {
+  display: grid;
+  /* Without this an event would be as wide as its row of photos, not as wide as the screen. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7rem;
+  padding-block: calc(var(--spacing-nav) + 3rem) 8rem;
+}
+
+.steps {
+  display: none;
+}
+
+/* Otherwise the events share one place on the screen and take turns in it. The stage stays
+   put, and the page scrolls through one empty step per event: the step at the top of the
+   screen decides which event shows. Steps are sized in `lvh`, which does not change when a
+   phone's browser bars slide away, so the event on show never changes by itself. The stage
+   and the rail are sized in `svh`, the screen with the bars showing, for the same reason:
+   so they hold still, and are never partly hidden behind the bars. */
+@media (scripting: enabled) and (min-height: 30rem) {
+  .timeline:not([data-list]) {
+    & .stage {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      align-content: center;
+      gap: 0;
+      height: 100svh;
+      padding-block: var(--spacing-nav) 0;
+    }
+
+    /* An event goes out of focus as it leaves: it fades, shrinks a little and drifts the way
+       the page is scrolling. A device with a mouse blurs it too. Phones do not, because
+       blurring an area that size can cost them frames. */
+    & .entry {
+      grid-area: 1 / 1;
+      align-self: center;
+      opacity: 0;
+      scale: 0.96;
+      translate: 0 2rem;
+      pointer-events: none;
+      transition-property: opacity, scale, translate, filter;
+      transition-duration: var(--duration-base);
+      transition-timing-function: var(--ease-out);
+
+      @media (hover: hover) and (pointer: fine) {
+        filter: blur(6px);
+      }
+    }
+
+    /* An event already passed has left upwards. */
+    & .entry[data-past] {
+      translate: 0 -2rem;
+    }
+
+    /* The event arriving only fades in, a beat later so two texts are never both half
+       visible. Its parts are brought into focus one by one by the script. */
+    & .entry[data-current] {
+      opacity: 1;
+      scale: 1;
+      translate: 0;
+      filter: none;
+      pointer-events: auto;
+      transition-property: opacity;
+      transition-delay: var(--duration-quick);
+    }
+
+    /* The extra screen at the end lets the last step reach the top. */
+    & .steps {
+      display: block;
+      padding-bottom: 100vh;
+      padding-bottom: 100lvh;
+    }
+
+    & .step {
+      height: 85vh;
+      height: 85lvh;
+    }
+
+    /* The map needs room for its whole flight. */
+    & .flight {
+      height: 380vh;
+      height: 380lvh;
+    }
+  }
+}

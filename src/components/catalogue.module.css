@@ -1,0 +1,169 @@
+/* The tiles of the project catalogue. Each tile is one piece of markup that is laid out two
+   ways: as a card in a grid, or as a row in a list. `data-view` on the list picks which. */
+
+.tiles {
+  display: grid;
+}
+
+.tiles[data-view='grid'] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  column-gap: 1.5rem;
+
+  /* A card's four rows are rows of the list itself, so across one row of cards the names,
+     tags and icons line up, however many lines a name takes. */
+  & > li,
+  & .tile {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+  }
+
+  & > li {
+    padding-bottom: 3rem;
+  }
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  grid-template:
+    'cover cover' auto
+    'title year' auto
+    'tags tags' auto
+    'tech tech' auto / minmax(0, 1fr) auto;
+  gap: 0.75rem 1rem;
+  align-items: baseline;
+}
+
+.cover {
+  grid-area: cover;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  margin-bottom: 0.25rem;
+  border-radius: var(--radius-card);
+}
+
+.title {
+  grid-area: title;
+}
+
+.year {
+  grid-area: year;
+  color: var(--color-mute);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.tags {
+  grid-area: tags;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tech {
+  grid-area: tech;
+  /* A row of logos and a row of name chips differ in height; centring keeps them level. */
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
+  color: var(--color-mute);
+}
+
+/* The link in the title covers the whole tile, so anywhere on it opens the project, and the
+   tile as a whole shows the keyboard focus. */
+.link {
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.2em;
+  transition:
+    color var(--duration-quick) var(--ease-out),
+    text-decoration-color var(--duration-quick) var(--ease-out);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem;
+    border-radius: calc(var(--radius-card) + 0.5rem);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::after {
+    outline: 2px solid var(--color-accent);
+  }
+}
+
+.tile:hover .link {
+  color: var(--color-accent);
+  text-decoration-color: var(--color-accent);
+}
+
+/* As a list: a small picture, then the name with its tags beneath, the stack, and the year. */
+.tiles[data-view='list'] {
+  border-bottom: 1px solid var(--color-line);
+
+  & .tile {
+    grid-template:
+      'cover title tech year' auto
+      'cover tags tech year' auto / 9rem minmax(0, 1fr) minmax(0, auto) 3rem;
+    gap: 0.5rem 1.5rem;
+    align-items: center;
+    border-top: 1px solid var(--color-line);
+    padding-block: 1rem;
+  }
+
+  & .cover {
+    margin-bottom: 0;
+    border-radius: var(--radius-chip);
+  }
+
+  & .title {
+    align-self: end;
+  }
+
+  & .tags {
+    align-self: start;
+  }
+
+  & .tech {
+    justify-content: end;
+  }
+
+  & .year {
+    text-align: right;
+  }
+
+  & .link::after {
+    inset: 0 -0.5rem;
+    border-radius: var(--radius-chip);
+  }
+
+  /* On a narrow screen the row has no room for four columns, so the details stack. */
+  @media (max-width: 48rem) {
+    & .tile {
+      grid-template:
+        'cover title year' auto
+        'cover tags tags' auto
+        'cover tech tech' auto / 5.5rem minmax(0, 1fr) auto;
+      gap: 0.5rem 1rem;
+      align-items: baseline;
+    }
+
+    & .cover {
+      align-self: start;
+    }
+
+    & .title,
+    & .tags {
+      align-self: auto;
+    }
+
+    & .tech {
+      justify-content: start;
+    }
+  }
+}

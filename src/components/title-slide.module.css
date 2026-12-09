@@ -1,0 +1,85 @@
+.slide {
+  /* Diameter of the dark body. Everything in the slide is sized from it, so the name always
+     sits inside the body and the whole composition scales as one piece.
+     `vh` (not `dvh`) keeps the art still when a phone's browser bars slide away. */
+  --body: min(70vh, 88vw);
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+/* The art is a square twice as wide as the body, which sits in its middle. */
+.art {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--body) * 2);
+  max-width: none;
+  height: calc(var(--body) * 2);
+  translate: -50% -50%;
+}
+
+.glow {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+.text {
+  position: relative;
+  text-align: center;
+}
+
+.name {
+  font-size: calc(var(--body) * 0.186);
+  line-height: 0.92;
+}
+
+.name span {
+  display: block;
+}
+
+.keywords {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25em 1.6em;
+  margin-top: calc(var(--body) * 0.055);
+  font-size: clamp(0.8125rem, calc(var(--body) * 0.027), 1.25rem);
+  font-weight: 500;
+  color: var(--color-band-4);
+}
+
+/* One orchestrated moment on load: the corona ignites, then the name settles in. */
+.glow {
+  animation: ignite var(--duration-reveal) var(--ease-out) both;
+}
+
+.name,
+.keywords {
+  animation: appear 900ms var(--ease-out) 300ms both;
+}
+
+.keywords {
+  animation-delay: 550ms;
+}
+
+/* Not from 0: Chrome does not count something wholly transparent as painted, so its largest
+   paint, and the page's speed score, would wait for the fade. 1% looks the same. */
+@keyframes ignite {
+  from {
+    opacity: 0.01;
+    scale: 0.94;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

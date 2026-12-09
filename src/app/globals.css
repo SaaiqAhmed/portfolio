@@ -1,0 +1,341 @@
+@import 'tailwindcss';
+
+/* Design tokens. This block is the single source of truth: Tailwind turns each token into
+   utilities (bg-void, text-h2, ease-out) and into a CSS variable for hand-written styles.
+   The framework's default palette, type scale, radii and easings are removed, so nothing
+   outside this system can be used by accident. */
+@theme {
+  --color-*: initial;
+  --color-void: #08080a;
+  --color-surface: #141418;
+  --color-line: #2e2e36;
+  --color-ink: #f4f2ed;
+  --color-mute: #ababb5;
+  /* The bands of the gradient art, from its dim outer edge to its core. */
+  --color-band-1: #5f7a1c;
+  --color-band-2: #ff6f61;
+  --color-band-3: #9b92ff;
+  --color-band-4: #d9f7f4;
+  --color-band-5: #3fbdb5;
+  --color-accent: var(--color-band-3);
+
+  --text-*: initial;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.35;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-lead: clamp(1.125rem, 1.04rem + 0.4vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+  --text-h3: clamp(1.25rem, 1.14rem + 0.5vw, 1.625rem);
+  --text-h3--line-height: 1.15;
+  --text-h2: clamp(1.75rem, 1.3rem + 2vw, 3.25rem);
+  --text-h2--line-height: 1.05;
+  --text-h1: clamp(2.5rem, 1.5rem + 5vw, 6rem);
+  --text-h1--line-height: 0.98;
+
+  /* How display type is cut from the variable font. */
+  --display-stretch: 125%;
+  --display-weight: 800;
+  --display-tracking: -0.02em;
+
+  --spacing-gutter: clamp(1.25rem, 5vw, 5rem);
+  --spacing-nav: 4rem;
+  --container-page: 96rem;
+
+  --radius-*: initial;
+  --radius-chip: 0.375rem;
+  --radius-card: 1.5rem;
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Runs a little past its end and settles, as a turned card does. */
+  --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
+  --duration-quick: 160ms;
+  --duration-base: 320ms;
+  --duration-flip: 640ms;
+  --duration-reveal: 1600ms;
+
+  --grain-opacity: 0.3;
+}
+
+@theme inline {
+  --font-sans: var(--font-archivo), 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-void);
+    color: var(--color-ink);
+    color-scheme: dark;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Room for the scrollbar is kept on every page, so nothing jumps sideways between a short
+       page and a long one. It matters for more than looks: a scrollbar that appears part way
+       through a page change crashes WebKit. `scrollbar-gutter` does not prevent that. */
+    overflow-y: scroll;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-band-3);
+    color: var(--color-void);
+  }
+
+  /* The home page is a deck of slides that settle into place. The page itself is the
+     scroller, so the browser's own scrolling, its address bar and its memory of where you were
+     all keep working. A slide taller than the screen still scrolls freely inside itself. */
+  html:has(.deck) {
+    scroll-snap-type: y mandatory;
+
+    /* On a screen as short as a phone on its side, most slides are taller than the screen.
+       There the page only settles on a slide when it stops close to one. */
+    @media (max-height: 30rem) {
+      scroll-snap-type: y proximity;
+    }
+  }
+
+  /* Each section of the deck is a slide: at least a screen tall, and a place to settle. `lvh`
+     does not change as a phone's browser bars slide away, so the slides never change size,
+     and the page never settles again, in the middle of a scroll. */
+  .deck > section {
+    min-height: 100lvh;
+    overflow: clip;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+@layer components {
+  /* The narrow-screen menu fades in and out. `allow-discrete` lets `display` and the top
+     layer wait for the fade; browsers without it simply show and hide the menu at once. */
+  .menu {
+    opacity: 0;
+    transition:
+      opacity var(--duration-quick) var(--ease-out),
+      display var(--duration-quick) allow-discrete,
+      overlay var(--duration-quick) allow-discrete;
+
+    &:popover-open {
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    /* The dimming starts beneath the bar, so the bar and its menu button stay bright. */
+    &::backdrop {
+      top: var(--spacing-nav);
+      background: rgb(0 0 0 / 0.6);
+    }
+  }
+
+  /* Long-form text written in a content file: a project's description or a timeline event. */
+  .prose {
+    max-width: 68ch;
+
+    & > * + * {
+      margin-top: 1.25em;
+    }
+
+    & h2 {
+      margin-top: 2.5em;
+      @apply display text-h3;
+    }
+
+    & h3 {
+      margin-top: 2em;
+      font-weight: 700;
+    }
+
+    & ul,
+    & ol {
+      padding-left: 1.25em;
+    }
+
+    & ul {
+      list-style: disc;
+    }
+
+    & ol {
+      list-style: decimal;
+    }
+
+    & li + li {
+      margin-top: 0.4em;
+    }
+
+    & li::marker {
+      color: var(--color-mute);
+    }
+
+    & a {
+      text-decoration: underline;
+      text-decoration-color: var(--color-accent);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.2em;
+    }
+
+    & strong {
+      font-weight: 700;
+    }
+
+    & blockquote {
+      border-left: 2px solid var(--color-line);
+      padding-left: 1em;
+      color: var(--color-mute);
+    }
+
+    & code {
+      border-radius: var(--radius-chip);
+      background: var(--color-surface);
+      padding: 0.1em 0.35em;
+      font-size: 0.9em;
+    }
+
+    & pre {
+      overflow-x: auto;
+      border-radius: var(--radius-chip);
+      background: var(--color-surface);
+      padding: 1em;
+
+      & code {
+        padding: 0;
+      }
+    }
+  }
+}
+
+/* The navigation bar has no panel. On a page that scrolls beneath it, a strip of the page's
+   own black and grain covers whatever passes under the links and fades to nothing at its
+   lower edge, so content dissolves into the texture instead of meeting a border. The home
+   page has none: its slides rest below the bar, and its art must show through. */
+.bar::before,
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -2rem;
+  z-index: -1;
+  mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
+  pointer-events: none;
+}
+
+.bar::before {
+  background: var(--color-void);
+}
+
+html:has(.deck) .bar::before,
+html:has(.deck) .bar::after {
+  display: none;
+}
+
+/* Moving between pages is a short cross-fade of the page content (the browser's default for a
+   view transition), while the navigation bar holds still above it. A fade is not movement, so
+   visitors who ask for less motion get it too. */
+.bar {
+  view-transition-name: bar;
+}
+
+::view-transition-group(bar) {
+  z-index: 1;
+}
+
+::view-transition-old(bar) {
+  display: none;
+}
+
+::view-transition-new(bar) {
+  animation: none;
+}
+
+::view-transition-old(.page),
+::view-transition-new(.page) {
+  animation-duration: var(--duration-base);
+}
+
+/* Without this the page ignores clicks until the fade has finished. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Room to put two things side by side: a wide screen, or a phone turned on its side. */
+@custom-variant beside {
+  @media (min-width: 64rem), (orientation: landscape) and (min-width: 40rem) {
+    @slot;
+  }
+}
+
+/* The wide, heavy cut used for names and headings. */
+@utility display {
+  font-stretch: var(--display-stretch);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+}
+
+/* A row that scrolls sideways under a finger, a trackpad or the keyboard, with no scrollbar
+   drawn beneath it. */
+@utility scroll-row {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  /* Safari before 18.2 does not know `scrollbar-width`. */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Film grain: three small pre-rendered tiles of specks, repeated over whatever the element
+   contains. Each tile is a different size, so together they never line up into a pattern the
+   eye can catch, even across a 4K screen. They are static images with plain opacity, which
+   costs the compositor almost nothing.
+   The element needs `position: relative` (or any positioning) to contain it. */
+@utility grain {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('/art/grain-1.png'), url('/art/grain-2.png'), url('/art/grain-3.png');
+    /* `--flare` strengthens it while the home page moves between slides (see Deck). */
+    opacity: calc(var(--grain-opacity) * var(--flare, 1));
+    pointer-events: none;
+
+    /* On dense screens the tiles are drawn at half size, so a speck stays about one device
+       pixel and the grain stays fine instead of turning blotchy. These are half the tile sizes
+       set in scripts/art.mjs. (`image-set()` would avoid repeating them, but Firefox ignores
+       its resolution when sizing a background.) */
+    @media (min-resolution: 2dppx) {
+      background-size: 125.5px, 153.5px, 179.5px;
+    }
+  }
+}
+
+/* Stands in for a missing image: flat contour bands in the palette, drawn by the browser, so
+   it is plainly not a photograph and never needs a file. */
+@utility placeholder {
+  background:
+    radial-gradient(
+      150% 120% at 88% -14%,
+      var(--color-band-4) 0 12%,
+      var(--color-band-3) 22% 32%,
+      var(--color-band-2) 43% 52%,
+      var(--color-band-1) 64% 74%,
+      transparent 104%
+    ),
+    var(--color-void);
+}

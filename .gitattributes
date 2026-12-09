@@ -1,0 +1,2 @@
+# Keep LF line endings on every platform, so a Windows checkout formats the same as CI.
+* text=auto eol=lf

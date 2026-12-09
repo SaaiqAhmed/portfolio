@@ -1,0 +1,107 @@
+/* The toggle and both faces share one grid cell, so the card is as large as its taller face
+   and the faces are always the same size. It keeps to 4:5 unless the content needs more
+   room, which happens when a visitor enlarges the text. */
+.card {
+  display: grid;
+  aspect-ratio: 4 / 5;
+  perspective: 75rem;
+}
+
+.toggle,
+.faces,
+.face {
+  grid-area: 1 / 1;
+}
+
+.toggle {
+  border-radius: var(--radius-card);
+  cursor: pointer;
+}
+
+/* Under the pointer the card gains a ring with a soft glow. It is drawn once and only ever
+   faded, and it turns with the card. */
+.faces::after {
+  content: '';
+  grid-area: 1 / 1;
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 0 0 2px var(--color-accent),
+    0 0 2.5rem color-mix(in srgb, var(--color-accent) 40%, transparent);
+  opacity: 0;
+  transition: opacity var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .card:hover .faces::after {
+    opacity: 1;
+  }
+}
+
+/* Clicks pass through the faces to the toggle beneath them, so the whole card is one real
+   button. Links on the back take their own clicks. */
+.faces {
+  display: grid;
+  pointer-events: none;
+}
+
+.back :any-link {
+  pointer-events: auto;
+}
+
+/* By default the faces swap with a cross-fade. That is what a browser that cannot draw in 3D
+   falls back to. */
+.face {
+  display: grid;
+  overflow: hidden;
+  /* Keeps whatever a face layers with `z-index` inside that face. Without it Firefox draws
+     such a piece of the front through the back of a turned card, mirrored. */
+  isolation: isolate;
+  border-radius: var(--radius-card);
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.back,
+.card[data-flipped] .front {
+  opacity: 0;
+}
+
+.card[data-flipped] .back {
+  opacity: 1;
+}
+
+/* The real turn, where the browser reports that it can draw in 3D. Despite its prefix,
+   `-webkit-transform-3d` is the name every browser answers to. The script turns the card with
+   a spring (see FlipCard); this rule only stands in for it until the script has loaded. */
+@media (-webkit-transform-3d) {
+  .faces {
+    transform-style: preserve-3d;
+    transition:
+      translate var(--duration-base) var(--ease-out),
+      rotate var(--duration-base) var(--ease-out);
+  }
+
+  /* Both faces stay opaque: which one shows is decided by which way the card is turned. */
+  .face {
+    backface-visibility: hidden;
+    transition: none;
+  }
+
+  .back,
+  .card[data-flipped] .front {
+    opacity: 1;
+  }
+
+  .back,
+  .card[data-flipped] .faces {
+    transform: rotateY(180deg);
+  }
+
+  /* A slight lift and turn under the pointer hint that the card flips. They are set with
+     `translate` and `rotate`, which add to the turn the script sets with `transform`. */
+  @media (hover: hover) {
+    .card:hover .faces {
+      translate: 0 -0.5rem;
+      rotate: y 8deg;
+    }
+  }
+}
