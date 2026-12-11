@@ -88,11 +88,14 @@ export function warp(halo: HTMLElement) {
       const bending = ready && !gone && fallen > 0
       canvas.hidden = !bending
       if (picture) picture.style.visibility = bending ? 'hidden' : ''
-      if (!bending) last = -1
-      if (!bending || fallen === last) return bending
-      last = fallen
+      if (!bending) {
+        last = -1
+        return false
+      }
       // No sharper than the picture itself, which is what it draws from.
       const size = Math.min(Math.round(halo.offsetWidth * devicePixelRatio), picture!.naturalWidth)
+      if (fallen === last && canvas.width === size) return true
+      last = fallen
       if (canvas.width !== size) canvas.width = canvas.height = size
       gl!.viewport(0, 0, size, size)
       gl!.uniform1f(gl!.getUniformLocation(program!, 'fallen'), fallen)

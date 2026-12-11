@@ -112,9 +112,11 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
     })
   }
   // Slides change height with the window, and also without it: as the font arrives, or as the
-  // contact form shows its errors. Either way the slides ease to their new places.
+  // contact form shows its errors. Either way the slides ease to their new places, and a slide
+  // caught on its way moves by the new screen's height.
   const resized = new ResizeObserver(() => {
     measure()
+    draw()
     onScroll()
   })
 
