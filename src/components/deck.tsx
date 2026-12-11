@@ -43,7 +43,6 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
   const comeIn = gsap.parseEase('power2.out')
   const goOut = gsap.parseEase('power2.in')
   const fadeOut = gsap.parseEase('power1.in')
-  const swell = gsap.parseEase('sine.inOut')
   let tops: number[] = []
   let frame = 0
 
@@ -73,12 +72,9 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
         // How far the art has fallen in: 0 at rest, 1 gone.
         const fallen = 1 - part(t, 0.2, 0.7, comeIn) * (1 - part(t, 1, 0.6, fadeOut))
         halo.style.opacity = String(1 - fallen ** 3)
-        // Where it cannot be bent, it twists and shrinks into its centre instead.
-        const bent = lens.bend(fallen)
-        halo.style.rotate = bent ? '' : `${0.3 * fallen}turn`
-        halo.style.scale = bent ? '' : String(1 - 0.8 * fallen)
+        lens.fall(fallen)
       }
-      grain?.style.setProperty('--flare', String(1 + 0.8 * swell(1 - Math.abs(((t * 2) % 2) - 1))))
+      grain?.style.setProperty('--flare', String(1 + 0.8 * Math.sin(Math.PI * t) ** 2))
     })
   }
 
@@ -132,9 +128,8 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
       follow.forEach((set) => set.tween.kill())
       for (const { pins, halo, lens, grain } of slides) {
         lens?.undo()
-        for (const element of [...pins, halo, grain])
-          for (const name of ['opacity', 'translate', 'rotate', 'scale', '--flare'])
-            element?.style.removeProperty(name)
+        // Only this writes styles onto these parts (the page's own markup cannot, see _headers).
+        for (const element of [...pins, halo, grain]) element?.removeAttribute('style')
       }
     },
     now,
