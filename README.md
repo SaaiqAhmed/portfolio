@@ -71,14 +71,16 @@ the project starts with.
 Every visitor gets the full motion, even one whose device asks for less: the turning cards, the
 gliding sections and the map are much of what the site is for, so this is deliberate. Two
 libraries drive it. [GSAP](https://gsap.com) moves the home sections, the wheel's glide, the
-timeline and the comet that stands in for the mouse's arrow; [anime.js](https://animejs.com) turns the cards over and flies the map's line from
-Perth to Melbourne. GSAP is free to use but not open source (its own "Standard" licence);
-anime.js is MIT. Each loads after the page has appeared, so a page never waits for either.
+timeline and the comet that stands in for the mouse's arrow; [anime.js](https://animejs.com)
+turns the cards over and flies the map's line from Perth to Melbourne. GSAP is free to use but
+not open source (its own "Standard" licence); anime.js is MIT. Each loads after the page has
+appeared, so a page never waits for either.
 
 As a home section leaves, its gradient art falls into a black hole, and it pours back out as the
-section returns: a small WebGL shader bends the picture ([src/components/warp.ts](src/components/warp.ts)),
-only while it moves. The comet is drawn on a canvas, only while the mouse moves, and only on
-devices with a mouse or trackpad; text fields keep the browser's own cursor.
+section returns: a small WebGL shader
+([src/components/warp.ts](src/components/warp.ts)) bends the picture, only while it moves. The
+comet is drawn on a canvas, only while the mouse moves, and only on devices with a mouse or
+trackpad; text fields keep the browser's own cursor.
 
 A browser that cannot draw in 3D cross-fades a card's faces instead of turning it, and lays the
 wheel out flat. One without WebGL twists and shrinks the art instead of bending it.
