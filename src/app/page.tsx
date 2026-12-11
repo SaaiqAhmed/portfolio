@@ -50,7 +50,9 @@ export default async function HomePage() {
                 largest size keeps the glow off the text once the page stops growing. */}
             <div className="relative left-[calc(var(--body)*0.11)] mx-auto mt-[calc(var(--body)*0.24)] mb-[calc(var(--body)*0.09)] size-(--body) [--body:min(60vw,30vh)] beside:[--body:min(29vw,46vh,32rem)]">
               {/* `halo` and `pin` mark what the page animates between slides (see deck.tsx). */}
-              <Corona className="halo absolute top-1/2 left-1/2 -z-2 size-[200%] max-w-none -translate-1/2" />
+              <div className="halo absolute top-1/2 left-1/2 -z-2 size-[200%] -translate-1/2">
+                <Corona className="size-full" />
+              </div>
               <Picture
                 image={site.photo}
                 // One size that covers both layouts, so the photo is not fetched too small.
@@ -75,7 +77,8 @@ export default async function HomePage() {
         </Slide>
 
         <Slide id="projects">
-          <div className="pin flex flex-wrap items-end justify-between gap-4">
+          {/* Drawn over the room the wheel keeps above its cards, so the link stays clickable. */}
+          <div className="pin relative z-1 flex flex-wrap items-end justify-between gap-4">
             <h2 id="projects-title" className="display text-h2">
               Projects
             </h2>

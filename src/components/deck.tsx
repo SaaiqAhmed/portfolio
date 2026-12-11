@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, type FocusEvent, type ReactNode } from 'react'
+import { warp } from './warp'
 
 type Gsap = (typeof import('gsap'))['gsap']
 
@@ -22,87 +23,60 @@ function rest(slide: Element) {
 }
 
 /**
- * The transitions between slides. Each slide has one timeline: arriving from below (0 to 1),
- * at rest (1), leaving upwards (1 to 2). Where the page is between two slides sets where each
- * timeline should be, and the timelines ease there over a moment instead of jumping, so a
- * scroll the browser makes in one jump still plays as a transition. Marked parts: `pin` is
- * content, `halo` is gradient art, `grain` is a slide's grain. Returns how to undo it all and
- * how to finish it at once.
+ * The transitions between slides. Each slide goes from arriving (0, below the screen) through
+ * at rest (1) to leaving upwards (2). Where the page is between two slides sets where each
+ * slide should be, and the slides ease there over a moment instead of jumping, so a scroll the
+ * browser makes in one jump still plays as a transition. Marked parts: `pin` is content, `halo`
+ * is gradient art, `grain` is a slide's grain. Returns how to undo it all and how to finish it
+ * at once.
  */
 function transitions(gsap: Gsap, deck: HTMLElement) {
-  const slides = [...deck.children] as HTMLElement[]
-  const rise = () => innerHeight * RISE
+  const slides = [...deck.children].map((slide) => {
+    const halo = slide.querySelector<HTMLElement>('.halo')
+    return {
+      pins: [...slide.querySelectorAll<HTMLElement>('.pin')],
+      halo,
+      lens: halo && warp(halo),
+      grain: slide.querySelector<HTMLElement>('.grain'),
+    }
+  })
+  const comeIn = gsap.parseEase('power2.out')
+  const goOut = gsap.parseEase('power2.in')
+  const fadeOut = gsap.parseEase('power1.in')
   let tops: number[] = []
   let frame = 0
 
+  /** How far a move that starts at `start` and lasts `length` has gone by `t`, eased. */
+  const part = (t: number, start: number, length: number, ease: (p: number) => number) =>
+    ease(Math.min(1, Math.max(0, (t - start) / length)))
+
   // How far the page has gone from each slide to the next (0 to 1), as eased so far.
   const moved = slides.slice(1).map(() => ({ p: 0 }))
-  const timelines: GSAPTimeline[] = []
 
+  // A slide's look is worked out from where it is alone, never from what it showed before,
+  // so however the page jumps about (a reload that opens it further down, a long frame) it
+  // shows what it should. Content rises in from below and goes on up and away, its parts one
+  // after another. The art pours out of a black hole and falls back in (see warp.ts). The
+  // grain grows stronger towards the middle of each move.
   const draw = () => {
-    slides.forEach((_, index) => {
-      const arrived = index ? moved[index - 1]!.p : 1
-      const left = moved[index]?.p ?? 0
-      timelines[index]!.time(arrived + left)
+    const rise = innerHeight * RISE
+    slides.forEach(({ pins, halo, lens, grain }, index) => {
+      const t = (index ? moved[index - 1]!.p : 1) + (moved[index]?.p ?? 0)
+      pins.forEach((pin, order) => {
+        const arrived = part(t, 0.3 + 0.06 * order, 0.45, comeIn)
+        const left = part(t, 1 + 0.05 * order, 0.35, goOut)
+        pin.style.opacity = String(arrived * (1 - left))
+        pin.style.translate = `0 ${rise * (1 - arrived - left)}px`
+      })
+      if (halo && lens) {
+        // How far the art has fallen in: 0 at rest, 1 gone.
+        const fallen = 1 - part(t, 0.2, 0.7, comeIn) * (1 - part(t, 1, 0.6, fadeOut))
+        halo.style.opacity = String(1 - fallen ** 3)
+        lens.fall(fallen)
+      }
+      grain?.style.setProperty('--flare', String(1 + 0.8 * Math.sin(Math.PI * t) ** 2))
     })
   }
-
-  const context = gsap.context(() => {
-    for (const slide of slides) {
-      const pins = slide.querySelectorAll('.pin')
-      const halo = slide.querySelector('.halo')
-      const grain = slide.querySelector('.grain')
-      const timeline = gsap.timeline({ paused: true })
-      // Both ends of every move are written out. The timelines are measured again whenever the
-      // slides change height, and a move that took its start from the page would then start
-      // from wherever the slide was left: a slide left faded would stay faded when the page
-      // came back to it. A leaving move waits for its turn (`immediateRender: false`) instead
-      // of drawing its start at once over the arriving one.
-      timeline
-        .fromTo(
-          pins,
-          { opacity: 0, y: rise },
-          { opacity: 1, y: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out' },
-          0.3,
-        )
-        .fromTo(
-          pins,
-          { opacity: 1, y: 0 },
-          {
-            immediateRender: false,
-            opacity: 0,
-            y: () => -rise(),
-            duration: 0.35,
-            stagger: 0.05,
-            ease: 'power2.in',
-          },
-          1,
-        )
-      if (halo)
-        timeline
-          .fromTo(
-            halo,
-            { opacity: 0, scale: 0.85 },
-            { opacity: 1, scale: 1, duration: 0.7, ease: 'power2.out' },
-            0.2,
-          )
-          .fromTo(
-            halo,
-            { opacity: 1, scale: 1 },
-            { immediateRender: false, opacity: 0, scale: 1.3, duration: 0.6, ease: 'power1.in' },
-            1,
-          )
-      // The grain grows stronger towards the middle of the move, on both slides alike.
-      if (grain)
-        timeline.fromTo(
-          grain,
-          { '--flare': 1 },
-          { '--flare': 1.8, duration: 0.5, ease: 'sine.inOut', repeat: 3, yoyo: true },
-          0,
-        )
-      timelines.push(timeline)
-    }
-  })
 
   const follow = moved.map((proxy) =>
     gsap.quickTo(proxy, 'p', { duration: CATCH_UP, ease: 'power1.out', onUpdate: draw }),
@@ -116,8 +90,7 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
     })
 
   const measure = () => {
-    tops = slides.map((slide) => slide.getBoundingClientRect().top + scrollY)
-    timelines.forEach((timeline) => timeline.invalidate())
+    tops = [...deck.children].map((slide) => slide.getBoundingClientRect().top + scrollY)
   }
 
   /** Puts every slide where the page is, without easing. */
@@ -135,9 +108,11 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
     })
   }
   // Slides change height with the window, and also without it: as the font arrives, or as the
-  // contact form shows its errors. Either way the slides ease to their new places.
+  // contact form shows its errors. Either way the slides ease to their new places, and a slide
+  // caught on its way moves by the new screen's height.
   const resized = new ResizeObserver(() => {
     measure()
+    draw()
     onScroll()
   })
 
@@ -151,7 +126,11 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
       removeEventListener('scroll', onScroll)
       resized.disconnect()
       follow.forEach((set) => set.tween.kill())
-      context.revert()
+      for (const { pins, halo, lens, grain } of slides) {
+        lens?.undo()
+        // Only this writes styles onto these parts (the page's own markup cannot, see _headers).
+        for (const element of [...pins, halo, grain]) element?.removeAttribute('style')
+      }
     },
     now,
   }

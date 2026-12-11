@@ -98,6 +98,50 @@ test.describe('the sections of the home page', () => {
     expect(await showing(title)).toBe(1)
   })
 
+  test('let their art fall into a black hole and pour back out', async ({ page, visit }) => {
+    await visit('/')
+    const halo = page.locator('.halo').first()
+    const look = () =>
+      halo.evaluate((element) => {
+        const lens = element.querySelector('canvas')
+        return {
+          bent: Boolean(lens && !lens.hidden),
+          turned: !['none', '0deg'].includes(getComputedStyle(element).rotate),
+          picture: getComputedStyle(element.querySelector('img')!).visibility,
+        }
+      })
+    const stopAt = (screens: number) =>
+      page.evaluate((part) => {
+        document.documentElement.style.setProperty('scroll-snap-type', 'none', 'important')
+        window.scrollTo({ top: window.innerHeight * part, behavior: 'instant' })
+      }, screens)
+    const atRest = { bent: false, turned: false, picture: 'visible' }
+    // The transitions have loaded once they have drawn the art at rest.
+    await expect(halo).toHaveAttribute('style', /opacity/)
+    await expect.poll(look).toEqual(atRest)
+
+    // On the way, the graphics card bends it or, where the browser cannot, it twists.
+    await stopAt(0.2)
+    await expect
+      .poll(async () => {
+        const { bent, turned } = await look()
+        return bent !== turned
+      })
+      .toBe(true)
+    await stopAt(0)
+    await expect.poll(look).toEqual(atRest)
+  })
+
+  test('return after the page first opens further down, as a reload leaves it', async ({
+    page,
+    visit,
+  }) => {
+    await visit('/#contact')
+    const about = page.locator('main > section').nth(1).getByRole('heading')
+    await settleOn(about)
+    expect(await showing(about)).toBe(1)
+  })
+
   test('show whatever the keyboard reaches, on a section that has settled', async ({
     page,
     visit,
@@ -382,7 +426,6 @@ test.describe('a project card', () => {
 
     await card.hover()
     await expect(mark).toHaveCSS('background-color', await colour(page, 'accent'))
-    await expect(toggle(card)).toHaveCSS('cursor', 'pointer')
     // A ring in the accent fades in around the card.
     const ring = () =>
       card.evaluate(

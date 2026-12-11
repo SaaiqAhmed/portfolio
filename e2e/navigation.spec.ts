@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test'
 import { colour, expect, navLink, PAGES, PROJECT, settleOn, test } from './helpers'
 
 test.describe('the bar at the top', () => {
@@ -144,4 +145,32 @@ test('everything that answers the pointer turns purple under it', async ({
     await button.hover()
     await expect(button, name).toHaveCSS('background-color', accent)
   }
+})
+
+test('the pointer is a comet where there is a mouse, and the arrow where there is not', async ({
+  page,
+  visit,
+  isMobile,
+}) => {
+  await visit('/projects')
+  await page.mouse.move(200, 200)
+  await page.mouse.move(300, 260, { steps: 5 })
+  const cursor = (target: Locator) => target.evaluate((element) => getComputedStyle(element).cursor)
+  const body = page.locator('body')
+  if (isMobile) {
+    expect(await cursor(body)).not.toBe('none')
+    return
+  }
+  await expect.poll(() => cursor(body)).toBe('none')
+  // Drawn where the pointer rests.
+  const drawn = () =>
+    page.locator('body > canvas').evaluate((canvas: HTMLCanvasElement) => {
+      const ratio = canvas.width / canvas.clientWidth
+      return canvas.getContext('2d')!.getImageData(300 * ratio, 260 * ratio, 1, 1).data[3]
+    })
+  await expect.poll(drawn).toBeGreaterThan(200)
+  // A text field keeps the browser's own cursor.
+  await visit('/#contact')
+  await page.getByLabel('Message').hover()
+  expect(await cursor(page.getByLabel('Message'))).not.toBe('none')
 })

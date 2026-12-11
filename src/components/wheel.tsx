@@ -250,9 +250,11 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
     <div ref={root} className={styles.wheel} data-turns={count > 1 || undefined}>
       {/* The row runs to both edges of the screen, however wide the page around it is.
           `--bleed` is the distance from the page's edge to the screen's. The space above and
-          below gives a card room to turn over and to glow without being clipped. */}
+          below gives a card room to turn over and to glow without being clipped; there is more
+          above, where a card turned over comes forward and grows. Whatever sits just above the
+          wheel must be drawn over that space, or it cannot be clicked there. */}
       <div
-        className={`${styles.track} scroll-row -mx-(--bleed) -my-10 scroll-px-(--bleed) px-(--bleed) py-10 [--bleed:calc(max(0px,(100vw_-_var(--container-page))_/_2)_+_var(--spacing-gutter))]`}
+        className={`${styles.track} scroll-row -mx-(--bleed) -mt-16 -mb-10 scroll-px-(--bleed) px-(--bleed) pt-16 pb-10 [--bleed:calc(max(0px,(100vw_-_var(--container-page))_/_2)_+_var(--spacing-gutter))]`}
       >
         <ul aria-label={label} className={styles.stage}>
           {children}

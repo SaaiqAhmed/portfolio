@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { site } from '@content/site'
+import { Comet } from '@/components/comet'
 import { Nav } from '@/components/nav'
 import { Stars } from '@/components/stars'
 import './globals.css'
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Stars />
         <Nav name={site.name} />
         {children}
+        <Comet />
       </body>
     </html>
   )
