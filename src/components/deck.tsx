@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, type FocusEvent, type ReactNode } from 'react'
+import { warp } from './warp'
 
 type Gsap = (typeof import('gsap'))['gsap']
 
@@ -30,11 +31,15 @@ function rest(slide: Element) {
  * at once.
  */
 function transitions(gsap: Gsap, deck: HTMLElement) {
-  const slides = [...deck.children].map((slide) => ({
-    pins: [...slide.querySelectorAll<HTMLElement>('.pin')],
-    halo: slide.querySelector<HTMLElement>('.halo'),
-    grain: slide.querySelector<HTMLElement>('.grain'),
-  }))
+  const slides = [...deck.children].map((slide) => {
+    const halo = slide.querySelector<HTMLElement>('.halo')
+    return {
+      pins: [...slide.querySelectorAll<HTMLElement>('.pin')],
+      halo,
+      lens: halo && warp(halo),
+      grain: slide.querySelector<HTMLElement>('.grain'),
+    }
+  })
   const comeIn = gsap.parseEase('power2.out')
   const goOut = gsap.parseEase('power2.in')
   const fadeOut = gsap.parseEase('power1.in')
@@ -51,11 +56,12 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
 
   // A slide's look is worked out from where it is alone, never from what it showed before,
   // so however the page jumps about (a reload that opens it further down, a long frame) it
-  // shows what it should. Content and art rise in from below and go on up and away, the parts
-  // of the content one after another; the grain grows stronger towards the middle of each move.
+  // shows what it should. Content rises in from below and goes on up and away, its parts one
+  // after another. The art pours out of a black hole and falls back in (see warp.ts). The
+  // grain grows stronger towards the middle of each move.
   const draw = () => {
     const rise = innerHeight * RISE
-    slides.forEach(({ pins, halo, grain }, index) => {
+    slides.forEach(({ pins, halo, lens, grain }, index) => {
       const t = (index ? moved[index - 1]!.p : 1) + (moved[index]?.p ?? 0)
       pins.forEach((pin, order) => {
         const arrived = part(t, 0.3 + 0.06 * order, 0.45, comeIn)
@@ -63,11 +69,14 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
         pin.style.opacity = String(arrived * (1 - left))
         pin.style.translate = `0 ${rise * (1 - arrived - left)}px`
       })
-      if (halo) {
-        const arrived = part(t, 0.2, 0.7, comeIn)
-        const left = part(t, 1, 0.6, fadeOut)
-        halo.style.opacity = String(arrived * (1 - left))
-        halo.style.scale = String(0.85 + 0.15 * arrived + 0.3 * left)
+      if (halo && lens) {
+        // How far the art has fallen in: 0 at rest, 1 gone.
+        const fallen = 1 - part(t, 0.2, 0.7, comeIn) * (1 - part(t, 1, 0.6, fadeOut))
+        halo.style.opacity = String(1 - fallen ** 3)
+        // Where it cannot be bent, it twists and shrinks into its centre instead.
+        const bent = lens.bend(fallen)
+        halo.style.rotate = bent ? '' : `${0.3 * fallen}turn`
+        halo.style.scale = bent ? '' : String(1 - 0.8 * fallen)
       }
       grain?.style.setProperty('--flare', String(1 + 0.8 * swell(1 - Math.abs(((t * 2) % 2) - 1))))
     })
@@ -119,10 +128,12 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
       removeEventListener('scroll', onScroll)
       resized.disconnect()
       follow.forEach((set) => set.tween.kill())
-      for (const { pins, halo, grain } of slides)
+      for (const { pins, halo, lens, grain } of slides) {
+        lens?.undo()
         for (const element of [...pins, halo, grain])
-          for (const name of ['opacity', 'translate', 'scale', '--flare'])
+          for (const name of ['opacity', 'translate', 'rotate', 'scale', '--flare'])
             element?.style.removeProperty(name)
+      }
     },
     now,
   }
