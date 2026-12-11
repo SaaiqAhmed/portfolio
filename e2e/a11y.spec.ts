@@ -65,6 +65,9 @@ test.describe('the automated accessibility checks pass', () => {
     await visit('/about')
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     await expect(timelineEntries(page).last()).toHaveCSS('opacity', '1')
+    // Its parts then come into focus one by one (see Timeline), for a while after the event
+    // itself has: colours judged before they finish read as too faint.
+    await finished(timelineEntries(page).last())
     await check(page)
   })
 })

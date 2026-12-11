@@ -1,6 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
 import {
-  arrived,
   atRest,
   centredCard,
   colour,
@@ -193,11 +192,13 @@ test.describe('the sections of the home page', () => {
         (await item.evaluate((element) => !!element.closest('[inert], [aria-hidden="true"]')))
       if (outOfReach) continue
 
+      // Reached as a visitor reaches it, from the top of its section, and left to settle there:
+      // left to bring it into view itself, Playwright scrolls while Firefox snaps, and the page
+      // can stop between two sections.
+      await settleOn(item)
       // A trial click fails if anything covers the item, such as the bar or a section's edge.
       await item.click({ trial: true })
-      await atRest(page)
-      await arrived(item)
-      // Once the page has settled, the whole item is on screen from top to bottom. (The row of
+      // The whole item is on screen from top to bottom. (The row of
       // cards has its own tests for what lies off to the side.)
       const { y, height } = (await item.boundingBox())!
       const name = (await item.textContent()) || (await item.getAttribute('id')) || 'item'

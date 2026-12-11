@@ -141,6 +141,9 @@ const EXPECTED = [
   /^Failed to load resource.* \(\S*(\/no-such-|\/api\/contact|challenges\.cloudflare\.com)\S*\)$/,
   // WebKit's report of a page that Next was fetching ahead of time when the test moved on.
   /127\.0\.0\.1:8787\S* due to access control checks/,
+  // WebKit's report of the spam check writing to its own frame before that has loaded. It
+  // tries again, and the check goes on as usual.
+  /^Unable to post message to https:\/\/challenges\.cloudflare\.com\. Recipient has origin http:\/\/127\.0\.0\.1:8787\b/,
 ]
 
 type Fixtures = {
