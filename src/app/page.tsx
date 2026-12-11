@@ -75,7 +75,8 @@ export default async function HomePage() {
         </Slide>
 
         <Slide id="projects">
-          <div className="pin flex flex-wrap items-end justify-between gap-4">
+          {/* Drawn over the room the wheel keeps above its cards, so the link stays clickable. */}
+          <div className="pin relative z-1 flex flex-wrap items-end justify-between gap-4">
             <h2 id="projects-title" className="display text-h2">
               Projects
             </h2>
