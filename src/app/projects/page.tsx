@@ -3,6 +3,7 @@ import { site, tagKeys, techKeys } from '@content/site'
 import { Catalogue } from '@/components/catalogue'
 import { Page } from '@/components/page'
 import { ProjectTile } from '@/components/project-tile'
+import { TechName } from '@/components/tech-icon'
 import { getProjects } from '@/lib/content'
 
 export const metadata: Metadata = {
@@ -36,7 +37,7 @@ export default async function ProjectsPage() {
             label: 'Technology',
             options: used(techKeys, (project) => project.tech).map((key) => ({
               value: key,
-              label: site.tech[key].name,
+              label: <TechName tech={key} />,
             })),
           },
           {

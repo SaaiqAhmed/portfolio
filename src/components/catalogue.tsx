@@ -17,8 +17,8 @@ type Props = {
     tags: readonly string[]
     tile: ReactNode
   }[]
-  /** The filters on offer, one entry per kind. */
-  facets: { group: Group; label: string; options: { value: string; label: string }[] }[]
+  /** The filters on offer, one entry per kind. An option's label can carry a logo. */
+  facets: { group: Group; label: string; options: { value: string; label: ReactNode }[] }[]
 }
 
 // The layout a visitor last chose is kept in their browser, for their next visit.
