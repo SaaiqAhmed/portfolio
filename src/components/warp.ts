@@ -45,6 +45,7 @@ export function warp(halo: HTMLElement) {
   let last = -1
 
   const build = async () => {
+    if (gone) return
     gl = canvas.getContext('webgl', { antialias: false, depth: false })
     const program = gl?.createProgram()
     if (gone || !picture || !gl || !program) return
@@ -106,7 +107,7 @@ export function warp(halo: HTMLElement) {
       const size = Math.min(halo.offsetWidth, picture!.naturalWidth)
       if (fallen === last && canvas.width === size) return
       last = fallen
-      if (canvas.width !== size) {
+      if (canvas.width !== size || canvas.height !== size) {
         canvas.width = canvas.height = size
         gl!.viewport(0, 0, size, size)
       }
