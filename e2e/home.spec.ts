@@ -98,6 +98,16 @@ test.describe('the sections of the home page', () => {
     expect(await showing(title)).toBe(1)
   })
 
+  test('return after the page first opens further down, as a reload leaves it', async ({
+    page,
+    visit,
+  }) => {
+    await visit('/#contact')
+    const about = page.locator('main > section').nth(1).getByRole('heading')
+    await settleOn(about)
+    expect(await showing(about)).toBe(1)
+  })
+
   test('show whatever the keyboard reaches, on a section that has settled', async ({
     page,
     visit,

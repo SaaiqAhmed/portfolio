@@ -22,87 +22,56 @@ function rest(slide: Element) {
 }
 
 /**
- * The transitions between slides. Each slide has one timeline: arriving from below (0 to 1),
- * at rest (1), leaving upwards (1 to 2). Where the page is between two slides sets where each
- * timeline should be, and the timelines ease there over a moment instead of jumping, so a
- * scroll the browser makes in one jump still plays as a transition. Marked parts: `pin` is
- * content, `halo` is gradient art, `grain` is a slide's grain. Returns how to undo it all and
- * how to finish it at once.
+ * The transitions between slides. Each slide goes from arriving (0, below the screen) through
+ * at rest (1) to leaving upwards (2). Where the page is between two slides sets where each
+ * slide should be, and the slides ease there over a moment instead of jumping, so a scroll the
+ * browser makes in one jump still plays as a transition. Marked parts: `pin` is content, `halo`
+ * is gradient art, `grain` is a slide's grain. Returns how to undo it all and how to finish it
+ * at once.
  */
 function transitions(gsap: Gsap, deck: HTMLElement) {
-  const slides = [...deck.children] as HTMLElement[]
-  const rise = () => innerHeight * RISE
+  const slides = [...deck.children].map((slide) => ({
+    pins: [...slide.querySelectorAll<HTMLElement>('.pin')],
+    halo: slide.querySelector<HTMLElement>('.halo'),
+    grain: slide.querySelector<HTMLElement>('.grain'),
+  }))
+  const comeIn = gsap.parseEase('power2.out')
+  const goOut = gsap.parseEase('power2.in')
+  const fadeOut = gsap.parseEase('power1.in')
+  const swell = gsap.parseEase('sine.inOut')
   let tops: number[] = []
   let frame = 0
 
+  /** How far a move that starts at `start` and lasts `length` has gone by `t`, eased. */
+  const part = (t: number, start: number, length: number, ease: (p: number) => number) =>
+    ease(Math.min(1, Math.max(0, (t - start) / length)))
+
   // How far the page has gone from each slide to the next (0 to 1), as eased so far.
   const moved = slides.slice(1).map(() => ({ p: 0 }))
-  const timelines: GSAPTimeline[] = []
 
+  // A slide's look is worked out from where it is alone, never from what it showed before,
+  // so however the page jumps about (a reload that opens it further down, a long frame) it
+  // shows what it should. Content and art rise in from below and go on up and away, the parts
+  // of the content one after another; the grain grows stronger towards the middle of each move.
   const draw = () => {
-    slides.forEach((_, index) => {
-      const arrived = index ? moved[index - 1]!.p : 1
-      const left = moved[index]?.p ?? 0
-      timelines[index]!.time(arrived + left)
+    const rise = innerHeight * RISE
+    slides.forEach(({ pins, halo, grain }, index) => {
+      const t = (index ? moved[index - 1]!.p : 1) + (moved[index]?.p ?? 0)
+      pins.forEach((pin, order) => {
+        const arrived = part(t, 0.3 + 0.06 * order, 0.45, comeIn)
+        const left = part(t, 1 + 0.05 * order, 0.35, goOut)
+        pin.style.opacity = String(arrived * (1 - left))
+        pin.style.translate = `0 ${rise * (1 - arrived - left)}px`
+      })
+      if (halo) {
+        const arrived = part(t, 0.2, 0.7, comeIn)
+        const left = part(t, 1, 0.6, fadeOut)
+        halo.style.opacity = String(arrived * (1 - left))
+        halo.style.scale = String(0.85 + 0.15 * arrived + 0.3 * left)
+      }
+      grain?.style.setProperty('--flare', String(1 + 0.8 * swell(1 - Math.abs(((t * 2) % 2) - 1))))
     })
   }
-
-  const context = gsap.context(() => {
-    for (const slide of slides) {
-      const pins = slide.querySelectorAll('.pin')
-      const halo = slide.querySelector('.halo')
-      const grain = slide.querySelector('.grain')
-      const timeline = gsap.timeline({ paused: true })
-      // Both ends of every move are written out. The timelines are measured again whenever the
-      // slides change height, and a move that took its start from the page would then start
-      // from wherever the slide was left: a slide left faded would stay faded when the page
-      // came back to it. A leaving move waits for its turn (`immediateRender: false`) instead
-      // of drawing its start at once over the arriving one.
-      timeline
-        .fromTo(
-          pins,
-          { opacity: 0, y: rise },
-          { opacity: 1, y: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out' },
-          0.3,
-        )
-        .fromTo(
-          pins,
-          { opacity: 1, y: 0 },
-          {
-            immediateRender: false,
-            opacity: 0,
-            y: () => -rise(),
-            duration: 0.35,
-            stagger: 0.05,
-            ease: 'power2.in',
-          },
-          1,
-        )
-      if (halo)
-        timeline
-          .fromTo(
-            halo,
-            { opacity: 0, scale: 0.85 },
-            { opacity: 1, scale: 1, duration: 0.7, ease: 'power2.out' },
-            0.2,
-          )
-          .fromTo(
-            halo,
-            { opacity: 1, scale: 1 },
-            { immediateRender: false, opacity: 0, scale: 1.3, duration: 0.6, ease: 'power1.in' },
-            1,
-          )
-      // The grain grows stronger towards the middle of the move, on both slides alike.
-      if (grain)
-        timeline.fromTo(
-          grain,
-          { '--flare': 1 },
-          { '--flare': 1.8, duration: 0.5, ease: 'sine.inOut', repeat: 3, yoyo: true },
-          0,
-        )
-      timelines.push(timeline)
-    }
-  })
 
   const follow = moved.map((proxy) =>
     gsap.quickTo(proxy, 'p', { duration: CATCH_UP, ease: 'power1.out', onUpdate: draw }),
@@ -116,8 +85,7 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
     })
 
   const measure = () => {
-    tops = slides.map((slide) => slide.getBoundingClientRect().top + scrollY)
-    timelines.forEach((timeline) => timeline.invalidate())
+    tops = [...deck.children].map((slide) => slide.getBoundingClientRect().top + scrollY)
   }
 
   /** Puts every slide where the page is, without easing. */
@@ -151,7 +119,10 @@ function transitions(gsap: Gsap, deck: HTMLElement) {
       removeEventListener('scroll', onScroll)
       resized.disconnect()
       follow.forEach((set) => set.tween.kill())
-      context.revert()
+      for (const { pins, halo, grain } of slides)
+        for (const element of [...pins, halo, grain])
+          for (const name of ['opacity', 'translate', 'scale', '--flare'])
+            element?.style.removeProperty(name)
     },
     now,
   }
