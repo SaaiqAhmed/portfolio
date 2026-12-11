@@ -63,6 +63,8 @@ function comet(gsap: Gsap, canvas: HTMLCanvasElement) {
     }
     pen.setTransform(1, 0, 0, 1, 0, 0)
     pen.clearRect(0, 0, width, height)
+    // Faded out, over a text field or outside the window: nothing to draw.
+    if (!head.shown) return
     pen.setTransform(ratio, 0, 0, ratio, 0, 0)
     pen.globalAlpha = head.shown
 
@@ -72,21 +74,22 @@ function comet(gsap: Gsap, canvas: HTMLCanvasElement) {
     const across = radius / Math.sqrt(1 + stretch)
 
     // The tail: a ribbon through where the pointer has been, narrowing and fading with age.
+    // Out along one edge (`side` 1) and back along the other (-1).
+    const edge = (index: number, side: number) => {
+      const { x, y, at } = trail[index]!
+      const before = trail[Math.max(0, index - 1)]!
+      const after = trail[Math.min(trail.length - 1, index + 1)]!
+      const length = Math.hypot(after.x - before.x, after.y - before.y) || 1
+      const half = side * across * Math.max(0, 1 - (now - at) / TAIL)
+      pen.lineTo(
+        x + ((before.y - after.y) / length) * half,
+        y + ((after.x - before.x) / length) * half,
+      )
+    }
     if (trail.length > 1) {
-      const left: [number, number][] = []
-      const right: [number, number][] = []
-      trail.forEach(({ x, y, at }, index) => {
-        const before = trail[Math.max(0, index - 1)]!
-        const after = trail[Math.min(trail.length - 1, index + 1)]!
-        const length = Math.hypot(after.x - before.x, after.y - before.y) || 1
-        const half = across * Math.max(0, 1 - (now - at) / TAIL)
-        const nx = ((before.y - after.y) / length) * half
-        const ny = ((after.x - before.x) / length) * half
-        left.push([x + nx, y + ny])
-        right.unshift([x - nx, y - ny])
-      })
       pen.beginPath()
-      for (const [x, y] of [...left, ...right]) pen.lineTo(x, y)
+      for (let index = 0; index < trail.length; index++) edge(index, 1)
+      for (let index = trail.length - 1; index >= 0; index--) edge(index, -1)
       const tip = trail[0]!
       const shade = pen.createLinearGradient(tip.x, tip.y, head.x, head.y)
       shade.addColorStop(0, `rgba(${ink}, 0)`)
