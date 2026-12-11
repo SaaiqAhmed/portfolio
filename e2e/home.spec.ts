@@ -392,7 +392,6 @@ test.describe('a project card', () => {
 
     await card.hover()
     await expect(mark).toHaveCSS('background-color', await colour(page, 'accent'))
-    await expect(toggle(card)).toHaveCSS('cursor', 'pointer')
     // A ring in the accent fades in around the card.
     const ring = () =>
       card.evaluate(

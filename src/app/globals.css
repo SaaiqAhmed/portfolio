@@ -94,6 +94,20 @@
     color: var(--color-void);
   }
 
+  /* Where there is a mouse, the comet (see comet.tsx) stands in for the arrow once it has
+     loaded. `!important` outranks the wheel's grab cursors. Text fields and the open menu
+     keep the browser's own cursor, and the comet makes way there. */
+  @media (hover: hover) and (pointer: fine) {
+    html[data-comet],
+    html[data-comet] * {
+      cursor: none !important;
+    }
+
+    html[data-comet] :is(input, textarea, :popover-open, :popover-open *) {
+      cursor: revert !important;
+    }
+  }
+
   /* The home page is a deck of slides that settle into place. The page itself is the
      scroller, so the browser's own scrolling, its address bar and its memory of where you were
      all keep working. A slide taller than the screen still scrolls freely inside itself. */
