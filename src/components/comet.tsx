@@ -138,8 +138,11 @@ function comet(gsap: Gsap, canvas: HTMLCanvasElement) {
     }
   }
   const onMove = (event: PointerEvent) => {
-    // A finger or a pen has no arrow to stand in for.
-    if (event.pointerType !== 'mouse') return steer('shown', 0)
+    // A finger or a pen has no arrow to stand in for, and a pen hovering needs its own back.
+    if (event.pointerType !== 'mouse') {
+      delete root.dataset.comet
+      return steer('shown', 0)
+    }
     const points = event.getCoalescedEvents?.()
     for (const { clientX, clientY, timeStamp } of points?.length ? points : [event])
       trail.push({ x: clientX, y: clientY, at: timeStamp })
@@ -183,7 +186,8 @@ export function Comet() {
   const canvas = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    // Not with the system's high-contrast colours, where the visitor's own pointer must stay.
+    if (!matchMedia('(hover: hover) and (pointer: fine) and (forced-colors: none)').matches) return
     let undo = () => {}
     let live = true
     import('gsap').then(({ gsap }) => {
