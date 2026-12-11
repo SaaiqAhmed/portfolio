@@ -116,6 +116,8 @@ test.describe('the sections of the home page', () => {
         window.scrollTo({ top: window.innerHeight * part, behavior: 'instant' })
       }, screens)
     const atRest = { bent: false, turned: false, picture: 'visible' }
+    // The transitions have loaded once they have drawn the art at rest.
+    await expect(halo).toHaveAttribute('style', /opacity/)
     await expect.poll(look).toEqual(atRest)
 
     // On the way, the graphics card bends it or, where the browser cannot, it twists.
