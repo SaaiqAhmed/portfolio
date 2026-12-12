@@ -161,7 +161,14 @@ test('the pointer is a comet where there is a mouse, and the arrow where there i
     expect(await cursor(body)).not.toBe('none')
     return
   }
-  await expect.poll(() => cursor(body)).toBe('none')
+  // The comet takes over at the first move after it has loaded.
+  await expect
+    .poll(async () => {
+      await page.mouse.move(290, 250)
+      await page.mouse.move(300, 260, { steps: 5 })
+      return cursor(body)
+    })
+    .toBe('none')
   // Drawn where the pointer rests.
   const drawn = () =>
     page.locator('body > canvas').evaluate((canvas: HTMLCanvasElement) => {
