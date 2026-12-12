@@ -74,7 +74,8 @@ function comet(gsap: Gsap, canvas: HTMLCanvasElement) {
     const across = radius / Math.sqrt(1 + stretch)
 
     // The tail: a ribbon through where the pointer has been, narrowing and fading with age.
-    // Out along one edge (`side` 1) and back along the other (-1).
+    // Out along one edge (`side` 1) and back along the other (-1). As the head swells over
+    // something to click, the tail fades away.
     const edge = (index: number, side: number) => {
       const { x, y, at } = trail[index]!
       const before = trail[Math.max(0, index - 1)]!
@@ -86,14 +87,14 @@ function comet(gsap: Gsap, canvas: HTMLCanvasElement) {
         y + ((after.x - before.x) / length) * half,
       )
     }
-    if (trail.length > 1) {
+    if (trail.length > 1 && head.swell < 1) {
       pen.beginPath()
       for (let index = 0; index < trail.length; index++) edge(index, 1)
       for (let index = trail.length - 1; index >= 0; index--) edge(index, -1)
       const tip = trail[0]!
       const shade = pen.createLinearGradient(tip.x, tip.y, head.x, head.y)
       shade.addColorStop(0, `rgba(${ink}, 0)`)
-      shade.addColorStop(1, `rgba(${ink}, 0.5)`)
+      shade.addColorStop(1, `rgba(${ink}, ${0.5 * (1 - head.swell)})`)
       pen.fillStyle = shade
       pen.fill()
     }
@@ -182,8 +183,8 @@ function comet(gsap: Gsap, canvas: HTMLCanvasElement) {
 
 /**
  * The cursor, where there is a mouse: a white dot that draws out into a comet as it moves and
- * leaves a fading tail. It swells and turns the accent over anything to click. Until it has
- * loaded, and on touch screens, the browser's own cursor stays.
+ * leaves a fading tail. Over anything to click it swells, turns the accent and drops its
+ * tail. Until it has loaded, and on touch screens, the browser's own cursor stays.
  */
 export function Comet() {
   const canvas = useRef<HTMLCanvasElement>(null)
