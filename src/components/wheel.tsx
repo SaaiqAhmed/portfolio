@@ -13,6 +13,8 @@ import styles from './wheel.module.css'
 const SETS = 5
 /** How far, in pixels, the mouse moves before a press becomes a drag and not a click. */
 const DRAG_START = 6
+/** How long, in seconds, an arrow takes to turn the wheel onto the next card. */
+const TURN = 0.65
 
 /**
  * A row of cards with no ends: after the last comes the first. The browser's own sideways
@@ -49,8 +51,14 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
     let idle = 0
     let drag: { id: number; from: number; x: number; t: number; v: number; moved: boolean } | null =
       null
-    // The glide in progress, and the resting place it is headed for.
-    let glide: { to: number; tween: GSAPTween } | null = null
+    // The glide in progress: the resting place it is headed for, from where and how it goes.
+    let glide: {
+      to: number
+      tween: GSAPTween
+      from: number
+      left: number
+      curve: (p: number) => number
+    } | null = null
     // Where the wheel stood when a card was last pressed. A turned card turns back once the
     // wheel has moved half a card from there, counted round the wheel.
     let pressed: number | null = null
@@ -101,25 +109,61 @@ export function Wheel({ label, children }: { label: string; children: ReactNode 
     }
 
     /** Glides to a resting place, slowing as it arrives. */
-    const go = (place: number, duration = 0.6, ease = 'power3.out'): void => {
+    const go = (
+      place: number,
+      duration = 0.6,
+      ease: string | ((p: number) => number) = 'power3.out',
+    ): void => {
       stop()
       if (!off(place)) return settle()
       const left = leftFor(place)
       // GSAP arrives a moment after the page. Until then the browser glides.
       if (!gsap) return track.scrollTo({ left, behavior: 'smooth' })
       wheel.toggleAttribute('data-gliding', true)
+      const curve = typeof ease === 'string' ? gsap.parseEase(ease) : ease
+      const from = track.scrollLeft
       const tween = gsap.to(track, {
         scrollLeft: left,
         duration,
-        ease,
+        ease: curve,
         onComplete: () => {
           stop()
           settle()
         },
       })
-      glide = { to: place, tween }
+      glide = { to: place, tween, from, left, curve }
     }
-    turn.current = (by) => go((glide?.to ?? Math.round(position())) + by, 0.65, 'power3.inOut')
+
+    /** How fast the glide in progress moves the row, in pixels a second. */
+    const speed = () => {
+      if (!glide) return 0
+      const { tween, from, left, curve } = glide
+      const p = tween.progress()
+      const [a, b] = [Math.max(0, p - 0.01), Math.min(1, p + 0.01)]
+      return ((left - from) * (curve(b) - curve(a))) / (b - a) / tween.duration()
+    }
+
+    // An arrow turns the wheel by a card. Pressed again while the wheel is still turning, it
+    // carries on at the speed it has instead of starting again from rest, so pressing again
+    // and again turns it smoothly.
+    turn.current = (by) => {
+      const moving = speed()
+      let place = (glide?.to ?? Math.round(position())) + by
+      stop()
+      // A long run of presses could reach the end of the row. Far from the middle, the row
+      // first jumps back by whole turns, which changes nothing on screen.
+      const turns = Math.trunc((place - middle) / count)
+      if (turns) {
+        track.scrollLeft -= turns * count * step
+        place -= turns * count
+      }
+      const distance = leftFor(place) - track.scrollLeft
+      // A curve that leaves at the speed the wheel has (`carry` is that speed as a share of
+      // the average) and slows onto the card. Over three times the average it would overshoot.
+      const carry = distance ? Math.min(3, Math.max(-3, (moving * TURN) / distance)) : 0
+      const keep = (p: number) => p * p * (3 - 2 * p) + carry * p * (1 - p) * (1 - p)
+      go(place, TURN, carry ? keep : 'power3.inOut')
+    }
 
     /** Brings a card to the centre, the shorter way round. */
     const centre = (target: EventTarget | null) => {
