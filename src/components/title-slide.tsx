@@ -14,10 +14,10 @@ export function Corona({
 }) {
   return (
     <picture>
-      <source srcSet="/art/corona.avif" type="image/avif" />
+      <source srcSet="/art/corona copy.avif" type="image/avif" />
       <img
         className={className}
-        src="/art/corona.webp"
+        src="/art/corona copy.webp"
         alt=""
         width={1600}
         height={1600}
