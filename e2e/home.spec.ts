@@ -284,6 +284,17 @@ test.describe('the wheel of featured projects', () => {
     for (const arrow of [previous, next]) await expect(arrow).toBeEnabled()
   })
 
+  test('turns on through quick presses of an arrow, a card for each', async ({ page }) => {
+    const next = page.getByRole('button', { name: 'Next project' })
+    test.skip(!(await next.isVisible()), 'No mouse here, or a single featured project')
+    // Each press comes before the turn before it is done, and they go past a whole turn.
+    const { x, y, width, height } = (await next.boundingBox())!
+    for (let press = 0; press < count + 2; press++)
+      await page.mouse.click(x + width / 2, y + height / 2)
+    await atRest(track(page))
+    await expect.poll(() => centredCard(page)).toBe(2 % count)
+  })
+
   test('follows a drag of the mouse, which never turns a card over', async ({ page, isMobile }) => {
     test.skip(isMobile, 'A finger scrolls the row itself, and Playwright cannot drag one')
     test.skip(count < 2, 'A single featured project has nowhere to turn to')
